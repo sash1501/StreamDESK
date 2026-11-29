@@ -63,7 +63,8 @@ export const $ = (id) => document.getElementById(id);
 // The native bridge (window.Android) is in every frame, sandboxed widgets included, so each call carries a key that only
 // the panel's own frames receive (MainActivity.bridgeKey). This wrapper adds it.
 const BRIDGE = ['battery', 'buzz', 'haptic', 'is24Hour', 'pcs', 'selectPc', 'forgetPc', 'setBrightness', 'setHomeScreen', 'setOrientation',
-  'setPinned', 'setVolumeKeys', 'setStandby', 'setLanguage', 'transport', 'sensors', 'version', 'canListen', 'listen', 'stopListening', 'cancelListening', 'trackpad', 'canWake', 'wakePc', 'openBridge', 'phoneMedia', 'phoneMediaArt', 'phoneMediaControl', 'phoneAudio', 'phoneVolume', 'phoneMute'];
+  'setPinned', 'setVolumeKeys', 'setStandby', 'setLanguage', 'transport', 'sensors', 'version', 'canListen', 'listen', 'stopListening', 'cancelListening', 'trackpad', 'canWake', 'wakePc', 'openBridge', 'phoneMedia', 'phoneMediaArt', 'phoneMediaControl', 'phoneAudio', 'phoneVolume', 'phoneMute',
+  'foldPosture'];
 export const bridge = typeof Android === 'undefined' ? null : Object.fromEntries(BRIDGE.filter((m) => typeof Android[m] === 'function')
   .map((m) => [m, (...args) => Android[m](window.__phoneboxKey || '', ...args)]));
 // Live preview inside the agent's layout editor: the layout comes from the editor (unsaved), not from the agent.
@@ -1808,18 +1809,79 @@ export const isPortrait = () => window.innerHeight > window.innerWidth * 1.05;
 // Settings › Display › More rows on a tablet. Off by default, so an arranged tablet keeps its 12 × 6 pages.
 const gridOptions = () => ({ tabletRows: cfg.display?.tabletRows === true });
 
+// ---------------------------------------------------------------- StreamDESK: foldables
+// A Galaxy Z Fold half open on the desk ("tabletop", the L): the upper half stands and shows the pages to look at, the
+// lower half lies flat and holds the page for the hands — the one titled "Pult" (or Deck, Tasten, Bedienung, Control).
+// The app reports the hinge (FoldPosture.kt) through window.onFoldPosture; flat or closed, the panel is as before.
+// In a browser, ?fold=tabletop simulates the L for testing (?fold=tabletop&hinge=0.5).
+export const DECK_PI = 9999;      // the page index the lower half's widgets are mounted under
+const FOLD_GAP = 10;              // CSS px kept free on each side of the crease
+const DECK_TITLE = /^[^\p{L}\p{N}]*(pult|deck|tasten|bedienung|control)/iu;
+export const isDeckPage = (p) => !!p && (p.id === 'pult' || DECK_TITLE.test(p.title || ''));
+// The outer screen of a foldable (closed, or stood up as a tent): the page titled "Leiste" (or Status, Zelt, Strip)
+// comes first there, a calm status strip; on the inner screen it stays out of the way. ?fold=cover simulates it.
+const STRIP_TITLE = /^[^\p{L}\p{N}]*(leiste|statusleiste|zelt|strip|ticker)/iu;
+export const isStripPage = (p) => !!p && (p.id === 'leiste' || STRIP_TITLE.test(p.title || ''));
+export let fold = { posture: 'none' };
+let deckShown = false;
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (!PREVIEW && q.get('fold')) {
+    const at = Math.min(0.8, Math.max(0.2, Number(q.get('hinge')) || 0.5));
+    fold = { posture: q.get('fold'), top: at, bottom: at };
+    return;
+  }
+  try { const j = bridge?.foldPosture?.(); if (j) fold = JSON.parse(j); } catch (_) {}
+})();
+export function foldCover() { return !PREVIEW && fold.posture === 'cover' && cfg.display?.foldStrip !== false; }
+let wasCover = false;
+export function foldTabletop() { return !PREVIEW && fold.posture === 'tabletop' && cfg.display?.foldDeck !== false; }
+function foldZones() {
+  const H = window.innerHeight;
+  const top = Math.round((Number(fold.top) || 0.5) * H);
+  const bottom = Math.max(top, Math.round((Number(fold.bottom) || Number(fold.top) || 0.5) * H));
+  return { top: Math.max(120, top - FOLD_GAP), bottom: Math.min(H - 120, bottom + FOLD_GAP) };
+}
+window.onFoldPosture = (p) => {
+  fold = p && typeof p === 'object' && typeof p.posture === 'string' ? p : { posture: 'none' };
+  document.body.dataset.fold = fold.posture;
+  buildLayout();
+};
+
 export function buildLayout() {
   const enabled = (cfg.pages || []).filter((p) => p.enabled !== false && Array.isArray(p.widgets));
-  const next = enabled.length ? enabled : FALLBACK_PAGES;
-  const viewport = gridForViewport(window.innerWidth, window.innerHeight, gridOptions());
+  let next = enabled.length ? enabled : FALLBACK_PAGES;
+  // the L: the pager keeps the upper half, the deck page moves to the lower one
+  const tabletop = foldTabletop();
+  const zone = tabletop ? foldZones() : null;
+  let deck = null;
+  if (tabletop) {
+    deck = next.find(isDeckPage) || null;
+    if (deck && next.length > 1) next = next.filter((p) => p !== deck);
+  }
+  // the outer screen: the strip page first; elsewhere it is left out (unless it is the only page)
+  const cover = foldCover();
+  const strip = next.find(isStripPage) || null;
+  if (strip && next.length > 1) next = cover ? [strip, ...next.filter((p) => p !== strip)] : next.filter((p) => p !== strip);
+  document.body.classList.toggle('fold-tabletop', tabletop);
+  document.body.classList.toggle('fold-cover', cover && !!strip);
+  document.body.dataset.fold = fold.posture || 'none';
+  if (zone) {
+    document.documentElement.style.setProperty('--fold-top', `${zone.top}px`);
+    document.documentElement.style.setProperty('--fold-bottom', `${zone.bottom}px`);
+  }
+  // each half is laid out like a screen of its own: wider than tall, so the landscape 12 × 6 grid fits both
+  const vw = window.innerWidth, vh = zone ? zone.top : window.innerHeight;
+  const viewport = gridForViewport(vw, vh, gridOptions());
   const portrait = viewport.portrait;
-  const designed = designGrid(window.innerWidth, window.innerHeight, gridOptions());
+  const designed = designGrid(vw, vh, gridOptions());
   document.documentElement.style.setProperty('--pb-cols', String(designed.cols));
   document.documentElement.style.setProperty('--pb-rows', String(designed.rows));
   const h12 = hour12();
   // the active language belongs in the key: the widgets render their texts once, when they are created; so does the
   // Home Assistant address, which the dashboard widget reads once
-  const key = JSON.stringify([next, cfg.shortcuts, cfg.homeAssistant, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang()]);
+  const key = JSON.stringify([next, cfg.shortcuts, cfg.homeAssistant, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang(),
+    tabletop, zone?.top, zone?.bottom, deck, cover]);
   if (key === layoutKey) return;
   layoutKey = key;
   lastHour12 = h12;
@@ -1835,7 +1897,7 @@ export function buildLayout() {
     bg.inflight?.abort();
   }
   photoBg.clear();
-  pages.forEach((p, pi) => {
+  const mountPage = (p, pi) => {
     const grid = h('div', 'grid');
     const pageAppearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance);
     // Upright, pack only the widgets this screen's landscape grid shows, so a phone leaves out tablet-only rows
@@ -1883,9 +1945,28 @@ export function buildLayout() {
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
-    pager.appendChild(sec);
-  });
-  const idx = Math.max(0, pages.findIndex((p) => p.id === prevId));
+    return sec;
+  };
+  pages.forEach((p, pi) => pager.appendChild(mountPage(p, pi)));
+  // StreamDESK: the lower half of the L
+  const deckEl = $('deck');
+  deckShown = tabletop;
+  if (deckEl) {
+    if (!tabletop) deckEl.replaceChildren();
+    else if (deck) deckEl.replaceChildren(mountPage(deck, DECK_PI));
+    else {
+      const de = (I18n?.getLang?.() || '').startsWith('de');
+      deckEl.replaceChildren(h('div', 'empty deck-hint', de
+        ? 'Hier unten erscheint die Seite „Pult“.\nLege sie im Editor an (Einstellungen › Seiten) und gib ihr den Titel „Pult“.'
+        : 'The page titled “Pult” or “Deck” appears down here.\nAdd one in the editor (Settings › Pages).'));
+    }
+    deckEl.hidden = !tabletop;
+  }
+  // folding over to the outer screen opens the strip; back on the inner screen the page from before stays
+  // (a layout before the settings arrive has no strip yet: the first one with it still counts as the fold-over)
+  const toCover = cover && !!strip && !wasCover;
+  wasCover = cover && !!strip;
+  const idx = toCover ? 0 : Math.max(0, pages.findIndex((p) => p.id === prevId));
   if (pagePaused && (pages.length < 2 || (pausedPageId && pages[idx]?.id !== pausedPageId))) {
     pagePaused = false;
     pausedPageId = null;
@@ -1896,7 +1977,11 @@ export function buildLayout() {
   requestAnimationFrame(() => setActive(true));
 }
 
-export function activeSet() { return new Set([curPage - 1, curPage, curPage + 1]); }
+export function activeSet() {
+  const s = new Set([curPage - 1, curPage, curPage + 1]);
+  if (deckShown) s.add(DECK_PI); // StreamDESK: the lower half of the L is always on screen
+  return s;
+}
 export const pageOf = (kind) => mounted.filter((m) => m.pi === curPage && m.def.needs.includes(kind)).length > 0;
 export const anyNeeds = (kind) => mounted.some((m) => m.def.needs.includes(kind));
 

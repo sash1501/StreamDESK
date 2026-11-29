@@ -487,6 +487,25 @@ nav a.on::before { color: var(--accent); }
   .grid2 { grid-template-columns: 1fr; }
   .deck { --cols: 3 !important; }
 }
+
+/* ---------- StreamDESK: General in five groups, a search box, folded cards for unused integrations ---------- */
+.sd-search { width: 100%; padding: 8px 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px; }
+nav a.sd-sub { padding: 6px 12px 6px 40px; font-size: 13px; min-height: 0; }
+nav a.sd-sub::before { width: 6px; height: 6px; border-radius: 50%; -webkit-mask: none; mask: none; background: var(--line); }
+nav a.sd-sub.on::before { background: var(--accent); }
+nav a.sd-open { color: var(--text); font-weight: 600; }
+nav a.sd-open::before { color: var(--accent); }
+#general > h2[data-i18n] { display: none; }
+#general > .lead { display: none; }
+#general .card.sd-off { display: none; }
+#general .card > h3.sd-fold { cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
+#general .card > h3.sd-fold::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .2s; }
+#general .card.sd-folded > h3.sd-fold { margin-bottom: 0; }
+#general .card.sd-folded > h3.sd-fold::after { transform: rotate(-90deg); }
+#general .card.sd-folded > :not(h3) { display: none !important; }
+.sd-badge { font-size: 11px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+.sd-empty { color: var(--muted); padding: 24px 4px; }
+@media (max-width: 800px) { .sd-search { min-width: 180px; margin: 0; } nav a.sd-sub { padding-left: 14px; } }
 </style>
 </head>
 <body>
@@ -1134,6 +1153,7 @@ nav a.on::before { color: var(--accent); }
 <script src="../panel/locale-zh-Hant.js"></script>
 <script src="../panel/locale-zz-night.js"></script>
 <script src="../panel/i18n.js"></script>
+<script src="../panel/streamdesk-de.js"></script>
 <script src="../panel/appearance.js"></script>
 <script>
 'use strict';
@@ -4640,6 +4660,7 @@ async function load() {
   // get back to a clean state
   saved = JSON.stringify(cfg);
   changed(); loadInfo(); loadPhones();
+  route(); // StreamDESK: the language and the pages are known now (group names, folded cards)
 }
 
 // one save at a time: pressing Save or Ctrl/Cmd+S again while it runs joins the save in flight, and the busy
@@ -4860,10 +4881,144 @@ function fitLeads() {
 }
 window.addEventListener('resize', fitLeads);
 
+// ---------------------------------------------------------------- StreamDESK: a tidier General tab
+// General holds over 30 cards on one long page. The nav lists five groups under it (#general/look …), a search box
+// above the nav finds any card in General by its text, and the cards of integrations that nothing uses start folded
+// (a click on the title opens or folds a card; the choice is remembered in this browser).
+const sdDe = () => ((window.PhoneBoxI18n?.getLang?.() || navigator.language || '') + '').toLowerCase().startsWith('de');
+const SD_GROUPS = [
+  { id: 'look', de: 'Darstellung', en: 'Look & display', cards: ['appearanceSettings', 's.display.title', 's.pageSwitch.title', 's.night.title', 's.oled.title', 's.kiosk.title'] },
+  { id: 'phone', de: 'Telefon & Verbindung', en: 'Phone & connection', cards: ['s.conn.title', 's.phones.title', 's.wifi.title', 's.battery.title', 'phoneMicCard', 'bridgeCard', 's.updates.title'] },
+  { id: 'ai', de: 'KI & Claude', en: 'AI & coding agents', cards: ['s.approvals.title', 's.quotas.title', 's.cursor.title', 's.pi.title', 's.antigravity.title'] },
+  { id: 'data', de: 'Daten & Dienste', en: 'Data & services', cards: ['s.weather.title', 's.calendars.title', 's.ha.title', 's.ping.title', 's.stocks.title', 's.photos.title', 's.feeds.title', 's.camera.title'] },
+  { id: 'apps', de: 'Medien & Apps', en: 'Media & apps', cards: ['controlSettings', 's.console.title', 's.discord.title', 's.obs.title', 's.steam.title'] },
+];
+// is the integration in use? (a widget on a page, or its own switch); unknown cards always stay open
+const SD_USES = {
+  's.steam.title': (u) => u(/^steam/),
+  's.discord.title': (u) => u(/^discord/),
+  's.obs.title': (u) => u(/^obs/),
+  's.stocks.title': (u) => u(/^(stocks|guba)$/),
+  's.camera.title': (u) => u(/^camera$/),
+  's.photos.title': (u) => u(/^photos$/) || (cfg.pages || []).some((p) => p.photoBg?.enabled),
+  's.feeds.title': (u) => u(/^(feeds|hackernews)$/),
+  's.console.title': (u) => u(/^app-console$/),
+  's.ha.title': (u) => u(/^(ha|hadash)$/) || !!cfg.homeAssistant?.url,
+  's.cursor.title': () => !!(cfg.cursor?.sessions || cfg.cursor?.phoneApprovals),
+  's.pi.title': () => !!cfg.pi?.sessions,
+  's.antigravity.title': () => !!cfg.antigravity?.sessions,
+};
+let sdQuery = '';
+const sdKey = (card) => [card.id, card.querySelector(':scope > h3')?.dataset.i18n].filter(Boolean);
+const sdGroupOf = (card) => (SD_GROUPS.find((g) => sdKey(card).some((k) => g.cards.includes(k))) || SD_GROUPS[3]).id;
+const sdFoldPrefs = () => { try { return JSON.parse(localStorage.getItem('sd-fold') || '{}'); } catch (_) { return {}; } };
+
+function sdSetupNav() {
+  const nav = $('nav');
+  if (!nav || $('sdSearch')) return;
+  const search = h('input', { type: 'search', id: 'sdSearch', class: 'sd-search', autocomplete: 'off' });
+  search.addEventListener('input', () => {
+    sdQuery = search.value.trim().toLowerCase();
+    if (sdQuery && !location.hash.startsWith('#general')) location.hash = '#general';
+    else route();
+  });
+  search.addEventListener('keydown', (e) => { if (e.key === 'Escape') { search.value = ''; sdQuery = ''; route(); } });
+  nav.prepend(search);
+  $('langSel')?.addEventListener('change', () => setTimeout(route, 50)); // group names follow the language
+  // picking a tab ends a search
+  nav.addEventListener('click', (e) => { if (e.target.closest('a') && sdQuery) { search.value = ''; sdQuery = ''; setTimeout(route); } });
+  const parent = nav.querySelector('a[href="#general"]');
+  let after = parent;
+  for (const g of SD_GROUPS) {
+    const a = h('a', { href: `#general/${g.id}`, class: 'sd-sub', 'data-sd': g.id });
+    after.after(a);
+    after = a;
+  }
+  // the cards of each group in a sensible order (moving a node keeps its listeners)
+  const sec = $('general');
+  for (const g of SD_GROUPS) for (const k of g.cards) {
+    const card = [...sec.querySelectorAll(':scope > .card')].find((c) => sdKey(c).includes(k));
+    if (card) sec.appendChild(card);
+  }
+  const title = h('h2', { id: 'sdTitle' });
+  sec.prepend(title);
+}
+
+function sdLabels() {
+  const de = sdDe();
+  const search = $('sdSearch');
+  if (search) search.placeholder = de ? 'Einstellungen suchen…' : 'Search settings…';
+  document.querySelectorAll('nav a.sd-sub').forEach((a) => { const g = SD_GROUPS.find((x) => x.id === a.dataset.sd); a.textContent = de ? g.de : g.en; });
+}
+
+// folds the cards of unused integrations, unless the user opened or folded the card by hand
+function sdFold() {
+  if (typeof cfg === 'undefined' || !cfg) return;
+  const types = new Set();
+  for (const p of cfg.pages || []) for (const w of p.widgets || []) {
+    types.add(w.type);
+    if (w.type === 'stack') for (const x of w.options?.widgets || []) types.add(x.type);
+  }
+  const used = (re) => [...types].some((t) => re.test(t));
+  const prefs = sdFoldPrefs();
+  const de = sdDe();
+  for (const card of $('general').querySelectorAll(':scope > .card')) {
+    const h3 = card.querySelector(':scope > h3');
+    const key = h3?.dataset.i18n;
+    if (!h3 || !key) continue;
+    if (!h3.classList.contains('sd-fold')) {
+      h3.classList.add('sd-fold');
+      h3.tabIndex = 0;
+      h3.setAttribute('role', 'button');
+      const flip = () => {
+        const p = sdFoldPrefs();
+        p[key] = !card.classList.contains('sd-folded');
+        localStorage.setItem('sd-fold', JSON.stringify(p));
+        sdFold();
+      };
+      h3.addEventListener('click', flip);
+      h3.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+    }
+    const unused = SD_USES[key] ? !SD_USES[key](used) : false;
+    const folded = sdQuery ? false : (key in prefs ? prefs[key] : unused);
+    card.classList.toggle('sd-folded', folded);
+    h3.setAttribute('aria-expanded', String(!folded));
+    let badge = h3.querySelector('.sd-badge');
+    if (unused && !badge) { badge = h('span', { class: 'sd-badge' }); h3.append(' ', badge); }
+    if (badge) { badge.hidden = !unused; badge.textContent = de ? 'nicht genutzt' : 'not in use'; }
+  }
+}
+
+function sdShowGeneral(sub) {
+  const sec = $('general');
+  const de = sdDe();
+  const group = SD_GROUPS.find((g) => g.id === sub) || SD_GROUPS[0];
+  let hits = 0;
+  for (const card of sec.querySelectorAll(':scope > .card')) {
+    const show = sdQuery ? card.textContent.toLowerCase().includes(sdQuery) && card.style.display !== 'none' : sdGroupOf(card) === group.id;
+    card.classList.toggle('sd-off', !show);
+    if (show) hits++;
+  }
+  $('sdTitle').textContent = sdQuery ? (de ? `Suche: „${sdQuery}“` : `Search: “${sdQuery}”`) : (de ? group.de : group.en);
+  let empty = sec.querySelector('.sd-empty');
+  if (!empty) { empty = h('p', { class: 'sd-empty' }); sec.appendChild(empty); }
+  empty.hidden = !(sdQuery && !hits);
+  empty.textContent = de ? 'Keine Einstellung gefunden.' : 'No setting found.';
+  sdFold();
+  return group.id;
+}
+
 function route() {
-  const id = (location.hash || '#pages').slice(1);
+  sdSetupNav();
+  sdLabels();
+  const [id, sub] = (location.hash || '#pages').slice(1).split('/');
+  const group = id === 'general' ? sdShowGeneral(sub) : null;
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === id));
-  document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+  document.querySelectorAll('nav a').forEach((a) => {
+    const href = a.getAttribute('href');
+    if (href === '#general') { a.classList.remove('on'); a.classList.toggle('sd-open', id === 'general'); return; }
+    a.classList.toggle('on', a.dataset.sd ? !sdQuery && a.dataset.sd === group : href === '#' + id);
+  });
   if (id === 'webhooks') loadPushed();
   fitLeads();
 }

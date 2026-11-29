@@ -1480,6 +1480,9 @@ const HA_MAX_ITEMS = 200; // keep in step with HomeAssistant.MaxItems in the age
 const HA_BATCH_CHARS = 6000; // encoded ids per /ha/states request, well under the agent's 16 KB request line
 export const HA_ACTIVE = new Set(['on', 'open', 'opening', 'unlocked', 'playing', 'home', 'cleaning', 'heat', 'cool', 'heat_cool', 'auto', 'detected']);
 
+const HA_WORDS = { on: 'On', off: 'Off', home: 'Home', not_home: 'Away', auto: 'Auto', heat: 'Heat', cool: 'Cool', heat_cool: 'Heat/Cool',
+  idle: 'Idle', playing: 'Playing', paused: 'Paused', open: 'Open', closed: 'Closed', opening: 'Opening', closing: 'Closing',
+  locked: 'Locked', unlocked: 'Unlocked', cleaning: 'Cleaning', docked: 'Docked', standby: 'Standby' };
 export function haState(e) {
   const s = e.state, dom = e.id.split('.')[0], dc = e.deviceClass;
   if (s === 'unavailable' || s === 'unknown') return s === 'unknown' ? '—' : t('w.unavailable');
@@ -1492,6 +1495,8 @@ export function haState(e) {
   }
   if (dom === 'scene' || dom === 'script' || dom === 'button' || dom === 'input_button') return tp('Run');
   if (/^-?\d+(\.\d+)?$/.test(s)) { const n = +s; return (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10) + (e.unit ? ' ' + e.unit : ''); }
+  // StreamDESK: Home Assistant's common states in the panel's language (the English words stay as they were)
+  if (HA_WORDS[s]) return tp(HA_WORDS[s]);
   return s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
 
