@@ -2,6 +2,8 @@
 
 StreamDESK ist ein Fork von [PhoneBox](https://github.com/ersinkoc/phonebox) (MIT). Er macht ein Galaxy Z Fold zum Schreibtisch-Panel für den Mac. Gegenüber dem Original kommt hinzu: **Das Panel erkennt, wie das Fold steht.** Im L-Modus teilt es sich in zwei Bereiche, und auf dem Außendisplay (zugeklappt oder als Zelt) zeigt es eine Statusleiste. Außerdem ist der **Editor** (die Einstellungsseite auf dem Mac) aufgeräumt.
 
+> **Neu hier?** Die Alltags-Anleitung, also was du einstellen solltest, wie Claude, ChatGPT, Gemini und Home Assistant hineinpassen und was du ignorieren kannst, steht in [ANLEITUNG.md](ANLEITUNG.md).
+
 Stand: 29.11.2026 · Basis: PhoneBox v0.9.32 · Branch `feature/fold-flex` · Gerät: Galaxy Z Fold 5 (SM-F946B) · Host: Mac mini M4
 
 ---
@@ -48,6 +50,7 @@ Die Leiste ist eine ganz normale Seite und lässt sich im Editor wie das Pult um
 | `nowplaying-cli` installiert | Homebrew | `brew uninstall nowplaying-cli` |
 | Claude-Code-Hooks für Freigaben am Handy | `~/.claude/settings.json` (Sicherung: `settings.json.phonebox.bak`) | PhoneBox-Einstellungen › AI coding agent permission prompts › *Remove hook* |
 | Seite „Pult“ angelegt | PhoneBox-Konfiguration (Sicherung: `config.before-streamdesk.json` im selben Ordner) | Seite im Editor löschen |
+| Seite „Haus“ angelegt, Home-Assistant-Adresse eingetragen | PhoneBox-Konfiguration (Sicherung: `config.before-haus.json`) | Seite im Editor löschen |
 | Seite „Leiste“ angelegt | PhoneBox-Konfiguration (Sicherung: `config.before-leiste.json`) | Seite im Editor löschen |
 | .NET 10 SDK installiert (zum Bauen des Agenten) | Homebrew `dotnet@10` | `brew uninstall dotnet@10` |
 | **Agent durch die StreamDESK-Version ersetzt** (überarbeiteter Editor, selbst gebaut, Version weiter 0.9.32) | `~/Library/Application Support/PhoneBox/app` (Sicherung: `app.0.9.32-original` daneben) | `scripts/streamdesk-agent.sh --restore` |
@@ -87,6 +90,7 @@ Fold-Scharnier ──► Jetpack WindowManager (FoldingFeature)
 | `scripts/streamdesk-install.sh` | **neu**: bauen und per USB installieren |
 
 | `agent/PhoneBox.Agent/settings.html` | Editor: Bereiche unter „Allgemein“ (`SD_GROUPS`), Suche, Einklappen ungenutzter Integrationen (`SD_USES`); `route()` versteht `#general/<bereich>` |
+| `android/.../assets/www/streamdesk-de.js` | **neu**: rund 900 korrigierte deutsche Texte (falsche Bedeutungen, stehengebliebenes Englisch) und durchgehend „du“ statt „Sie“. Wird nach `i18n.js` geladen (`index.html`, `settings.html`), die Original-Sprachdateien bleiben unverändert |
 | `scripts/streamdesk-agent.sh` | **neu**: Agent bauen und den installierten ersetzen (`--restore` holt das Original zurück) |
 
 Am C#-Code des Agenten ist nichts geändert. Der Editor steckt aber als Ressource im Agenten, deshalb wird der Agent für jede Änderung am Editor neu gebaut.

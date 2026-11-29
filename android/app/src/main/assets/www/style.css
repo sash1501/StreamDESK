@@ -1955,3 +1955,6 @@ body.fold-tabletop::after {
 /* a permission prompt from an AI agent lands on the lower half, where the hands are; the upper half stays readable */
 body.fold-tabletop #approval { top: var(--fold-bottom); padding-top: 6px; padding-bottom: 8px; }
 body.fold-tabletop #approval .ap-card { max-height: 100%; }
+
+/* StreamDESK: Home Assistant tiles a little narrower, so four fit side by side in half of a Fold (L posture) */
+.ha-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }

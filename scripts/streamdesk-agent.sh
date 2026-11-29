@@ -13,8 +13,16 @@ backup="$app.0.9.32-original"
 plist="$HOME/Library/LaunchAgents/net.oxog.phonebox.agent.plist"
 label="net.oxog.phonebox.agent"
 
-stop()  { launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true; pkill -x PhoneBoxAgent 2>/dev/null || true; sleep 1; }
-start() { launchctl bootstrap "gui/$(id -u)" "$plist"; }
+stop() {
+  launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+  pkill -x PhoneBoxAgent 2>/dev/null || true
+  # bootout returns before launchd has let go of the service; bootstrap fails until it has
+  for _ in $(seq 20); do launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1 || break; sleep 0.5; done
+}
+start() {
+  for _ in 1 2 3; do launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null && return 0; sleep 1; done
+  launchctl bootstrap "gui/$(id -u)" "$plist"
+}
 
 if [ "${1:-}" = "--restore" ]; then
   [ -d "$backup" ] || { echo "Keine Sicherung unter $backup." >&2; exit 1; }
