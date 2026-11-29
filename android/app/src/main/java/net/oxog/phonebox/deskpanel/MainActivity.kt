@@ -87,6 +87,21 @@ class MainActivity : Activity(), SensorEventListener {
     private var lastLuxAt = 0L
     private var near: Boolean? = null
 
+    // StreamDESK: the hinge of a foldable. Half open, the panel may turn with the phone so the fold runs across the
+    // screen ("tabletop", the L on the desk); flat or closed again, the orientation from the settings comes back.
+    private var appOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    private val fold by lazy {
+        FoldPosture(this) { posture, json ->
+            applyFoldOrientation(posture)
+            if (!destroyed && hasWeb) web.evaluateJavascript("window.onFoldPosture && window.onFoldPosture($json)", null)
+        }
+    }
+
+    private fun applyFoldOrientation(posture: String) {
+        val want = if (posture == "tabletop" || posture == "book") ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR else appOrientation
+        if (requestedOrientation != want) requestedOrientation = want
+    }
+
     private val assetLoader by lazy {
         WebViewAssetLoader.Builder()
             // The panel is served over http: a web page shown by address (Custom HTML widget) may be plain http on the
@@ -707,6 +722,16 @@ class MainActivity : Activity(), SensorEventListener {
         sensors?.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let { sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (hasWeb) fold.start()
+    }
+
+    override fun onStop() {
+        if (hasWeb) fold.stop()
+        super.onStop()
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == Dictation.PERMISSION_REQUEST)
@@ -1075,9 +1100,16 @@ class MainActivity : Activity(), SensorEventListener {
                     "auto" -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
                     else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 }
-                if (requestedOrientation != want) requestedOrientation = want
+                appOrientation = want
+                // half open, the fold decides (see applyFoldOrientation); the setting applies once it is flat again
+                if (fold.posture == "tabletop" || fold.posture == "book") applyFoldOrientation(fold.posture)
+                else if (requestedOrientation != want) requestedOrientation = want
             }
         }
+
+        /** StreamDESK: the hinge right now, as JSON (see FoldPosture); the panel asks once when it starts. */
+        @JavascriptInterface
+        fun foldPosture(key: String): String = if (ok(key)) fold.json else FoldPosture.NONE_JSON
 
         /** Offers the panel as a home app (see HomeAlias in the manifest); the agent can then make it the default. */
         @JavascriptInterface

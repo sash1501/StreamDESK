@@ -1931,3 +1931,27 @@ body.controls-top .ap-foot { order: -1; margin-bottom: 4px; }
 .ly-note[hidden] { display: none; }
 .w-lyrics:not(.timed):not(.plain) .ly-note { margin: auto; }
 .ly-credit { position: absolute; right: 10px; top: 9px; font-size: 9px; letter-spacing: .1em; color: var(--dim); }
+
+/* ---------- StreamDESK: a foldable in the L posture (body.fold-tabletop, see main.js) ----------
+   --fold-top: where the upper half ends; --fold-bottom: where the lower half starts (CSS px, gap to the crease included).
+   The upper half keeps the pager, the page dots and the page title; the lower half shows the "Pult" page. */
+#deck[hidden] { display: none; }
+body.fold-tabletop #pager,
+body.fold-tabletop #pager > .page { height: var(--fold-top); }
+body.fold-tabletop #pager > .page { padding-bottom: 20px; }
+body.fold-tabletop #dots { bottom: calc(100vh - var(--fold-top)); }
+body.fold-tabletop #deck {
+  position: fixed; left: 0; right: 0; top: var(--fold-bottom); bottom: 0; z-index: 2;
+}
+body.fold-tabletop #deck > .page { width: 100%; height: 100%; padding: 6px var(--pad-r) 10px var(--pad-l); }
+body.fold-tabletop #deck .deck-hint { font-size: 14px; line-height: 1.5; }
+/* the crease: a quiet line between the halves */
+body.fold-tabletop::after {
+  content: ''; position: fixed; z-index: 3; pointer-events: none;
+  left: 18%; right: 18%; height: 2px; border-radius: 2px;
+  top: calc((var(--fold-top) + var(--fold-bottom)) / 2 - 1px);
+  background: var(--line, rgba(255, 255, 255, .1));
+}
+/* a permission prompt from an AI agent lands on the lower half, where the hands are; the upper half stays readable */
+body.fold-tabletop #approval { top: var(--fold-bottom); padding-top: 6px; padding-bottom: 8px; }
+body.fold-tabletop #approval .ap-card { max-height: 100%; }
