@@ -2,7 +2,7 @@
 
 Stand: 28.11.2026 · Basis: Fork von [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox) (MIT) · Gerät: Galaxy Z Fold 3, später Fold 5 · Host: Mac mini (danach MacBook)
 
-> **Stand 29.11.2026:** Phase 0 und der Fold-Kern aus Phase 1 (L-Modus: oben die Seiten, unten das Pult) laufen auf dem Fold 5. Bedienung und Technik stehen in [README.md](README.md).
+> **Stand 29.11.2026:** Phase 0 und der Fold-Kern aus Phase 1 laufen auf dem Fold 5: der L-Modus (oben die Seiten, unten das Pult) und die Statusleiste auf dem Außendisplay (Seite „Leiste“). Bedienung und Technik stehen in [README.md](README.md).
 
 > **Die Idee in einem Satz:** Das Fold steht als halb aufgeklapptes „L“ neben der Tastatur. **Unten liegt ein Tastenpult**, das sich deinem Tun anpasst, **oben steht eine Statuswand**, die dir alles Wichtige zeigt, bevor du danach suchst. Zugeklappt wird es zur Statusleiste, aufgeklappt zum großen Dashboard.
 
@@ -72,6 +72,21 @@ Die untere Hälfte passt sich an die **App an, die auf dem Mac gerade vorne ist*
 - **Keynote oder Präsentationen** → Fernbedienung mit Weiter, Zurück, Zeit und Notizen
 - **Musik** → Medientasten und Playlists
 - **Sonst** → deine Standard-Kurztasten wie Screenshot, Fokus, Mac sperren, Bildschirm aus und Zwischenablage
+
+### 💡 Neue Ideen nach dem ersten Test (29.11.2026)
+Die Z-Stellung (eine Hälfte liegt, die andere leicht angewinkelt) hat sich als Lieblingshaltung herausgestellt. Daraus folgen ein paar Ideen:
+
+| Idee | Was es bringt | Aufwand |
+|---|---|---|
+| **„Claude wartet“-Rahmen** | Wartet eine Sitzung auf dich, leuchtet der Rand des Panels (oder der Leiste im Zelt) orange und pulsiert. Du siehst es aus dem Augenwinkel, ohne hinzuschauen. | klein |
+| **Freigabe mit Kontext** | Die Karte zeigt nicht nur den Befehl, sondern in einem Satz, *warum* Claude ihn ausführen will (aus dem Transkript), und das Projekt in seiner Farbe. | mittel |
+| **Diktat an Claude** | Taste auf dem Pult halten, sprechen, loslassen: Der Text landet als Prompt in der vordersten Claude-Sitzung. Das Mikro des Fold und ein Diktat-Widget gibt es in PhoneBox schon. | mittel |
+| **Feierabend-Check** | Beim Zuklappen fasst die Leiste zusammen: „3 Repos mit ungepushten Commits, 1 Sitzung wartet noch, Mac läuft seit 9 h“. Mit einer Taste wird der Mac gesperrt. | mittel |
+| **Projekt-Zeitkonto** | Pomodoro mit Projekt-Zuordnung (FoodDESK, VolleyDESK, Schule …). Am Freitag zeigt die Leiste die Woche als Balken. | mittel |
+| **Morgen-Leiste** | Bis 9 Uhr zeigt die Leiste etwas anderes: Wetter für den Weg, erste Stunde laut Stundenplan, Müllabfuhr, Training heute Abend. | klein bis mittel |
+| **Klassenraum-Fernbedienung** | Am MacBook im Unterricht: Weiter/Zurück, Timer für Arbeitsphasen, Zufallsschüler, Lautstärke, groß und blind bedienbar. | klein |
+| **Taktikbrett** | Flach aufgeklappt wird das Fold zum TacticBoard für Volleyball-Aufstellungen und zeigt dasselbe am Mac-Bildschirm. | groß |
+| **Nachttisch-Modus** | Flach hingelegt nach 22 Uhr: nur eine gedimmte Uhr, Wecker und (falls gewünscht) der Glukosewert in Rot nur bei Bedarf. | klein |
 
 ---
 

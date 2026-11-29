@@ -1629,6 +1629,10 @@ export const DECK_PI = 9999;      // the page index the lower half's widgets are
 const FOLD_GAP = 10;              // CSS px kept free on each side of the crease
 const DECK_TITLE = /^[^\p{L}\p{N}]*(pult|deck|tasten|bedienung|control)/iu;
 export const isDeckPage = (p) => !!p && (p.id === 'pult' || DECK_TITLE.test(p.title || ''));
+// The outer screen of a foldable (closed, or stood up as a tent): the page titled "Leiste" (or Status, Zelt, Strip)
+// comes first there, a calm status strip; on the inner screen it stays out of the way. ?fold=cover simulates it.
+const STRIP_TITLE = /^[^\p{L}\p{N}]*(leiste|statusleiste|zelt|strip|ticker)/iu;
+export const isStripPage = (p) => !!p && (p.id === 'leiste' || STRIP_TITLE.test(p.title || ''));
 export let fold = { posture: 'none' };
 let deckShown = false;
 (() => {
@@ -1640,6 +1644,8 @@ let deckShown = false;
   }
   try { const j = bridge?.foldPosture?.(); if (j) fold = JSON.parse(j); } catch (_) {}
 })();
+export function foldCover() { return !PREVIEW && fold.posture === 'cover' && cfg.display?.foldStrip !== false; }
+let wasCover = false;
 export function foldTabletop() { return !PREVIEW && fold.posture === 'tabletop' && cfg.display?.foldDeck !== false; }
 function foldZones() {
   const H = window.innerHeight;
@@ -1664,7 +1670,12 @@ export function buildLayout() {
     deck = next.find(isDeckPage) || null;
     if (deck && next.length > 1) next = next.filter((p) => p !== deck);
   }
+  // the outer screen: the strip page first; elsewhere it is left out (unless it is the only page)
+  const cover = foldCover();
+  const strip = next.find(isStripPage) || null;
+  if (strip && next.length > 1) next = cover ? [strip, ...next.filter((p) => p !== strip)] : next.filter((p) => p !== strip);
   document.body.classList.toggle('fold-tabletop', tabletop);
+  document.body.classList.toggle('fold-cover', cover && !!strip);
   document.body.dataset.fold = fold.posture || 'none';
   if (zone) {
     document.documentElement.style.setProperty('--fold-top', `${zone.top}px`);
@@ -1681,7 +1692,7 @@ export function buildLayout() {
   // the active language belongs in the key: the widgets render their texts once, when they are created; so does the
   // Home Assistant address, which the dashboard widget reads once
   const key = JSON.stringify([next, cfg.shortcuts, cfg.homeAssistant, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang(),
-    tabletop, zone?.top, zone?.bottom, deck]);
+    tabletop, zone?.top, zone?.bottom, deck, cover]);
   if (key === layoutKey) return;
   layoutKey = key;
   lastHour12 = h12;
@@ -1754,7 +1765,11 @@ export function buildLayout() {
     }
     deckEl.hidden = !tabletop;
   }
-  const idx = Math.max(0, pages.findIndex((p) => p.id === prevId));
+  // folding over to the outer screen opens the strip; back on the inner screen the page from before stays
+  // (a layout before the settings arrive has no strip yet: the first one with it still counts as the fold-over)
+  const toCover = cover && !!strip && !wasCover;
+  wasCover = cover && !!strip;
+  const idx = toCover ? 0 : Math.max(0, pages.findIndex((p) => p.id === prevId));
   if (pagePaused && (pages.length < 2 || (pausedPageId && pages[idx]?.id !== pausedPageId))) {
     pagePaused = false;
     pausedPageId = null;

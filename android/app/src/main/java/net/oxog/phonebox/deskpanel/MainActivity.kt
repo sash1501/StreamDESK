@@ -727,6 +727,12 @@ class MainActivity : Activity(), SensorEventListener {
         if (hasWeb) fold.start()
     }
 
+    // StreamDESK: folding over to the outer screen resizes the window without restarting the activity (configChanges)
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (hasWeb) fold.refresh()
+    }
+
     override fun onStop() {
         if (hasWeb) fold.stop()
         super.onStop()
