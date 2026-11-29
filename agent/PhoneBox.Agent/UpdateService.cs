@@ -140,6 +140,14 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
             _state = "idle";
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            // StreamDESK: a repository without releases (the own fork) simply has no update; that is not an error
+            _latest = null;
+            _lastCheck = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            _error = null;
+            _state = "idle";
+        }
         catch (Exception ex)
         {
             _error = "Update check failed: " + ex.Message;
