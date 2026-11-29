@@ -98,11 +98,40 @@ Danach siehst du Werte wie Temperaturen oder Strom, und **Schalter, Lichter, Sze
 Dafür ist bei dir schon **„PhoneBox embed“** aus dem Marketplace installiert: Es legt ein Home-Assistant-Dashboard ohne Rand und Hintergrund in das 12×6-Raster des Panels. Nötig wären noch ein eigenes Dashboard (z. B. „StreamDESK“) und in `configuration.yaml` die Zeile `http: use_x_frame_options: false`, damit Home Assistant sich in die App einbetten lässt.
 Das Widget **„Home-Assistant-Dashboard“** zeigt ein vorhandenes Home-Assistant-Dashboard so, wie es ist. Gut, wenn du dein Dashboard schon magst, zum Beispiel flach aufgeklappt als großer Leitstand.
 
-### Weg 3: Home Assistant schickt Nachrichten ans Fold
-Home Assistant kann Hinweise direkt aufs Panel schicken: „Geschirrspüler fertig“, „Morgen Restmüll“, „Teichpumpe ausgefallen“ oder „Rauchmelder Alarm“. Dafür:
-1. Im Editor unter *Telefon & Verbindung › WLAN & Tailscale* „Verbindung ohne USB-Kabel erlauben“ einschalten. Das öffnet Port 8766 für Webhooks, geschützt mit dem **Webhook-Schlüssel**.
-2. In Home Assistant einen `rest_command` anlegen, der `https://<Mac-Adresse>:8766/api/notify` mit dem Schlüssel aufruft (Details unter *Webhooks* im Editor).
-3. Deine bestehenden Automationen (Geschirrspüler-Durchsage, Müll-Erinnerung, Teich-Alarm) bekommen diesen Befehl als zusätzliche Aktion.
+### Weg 3: Home Assistant schickt Hinweise ans Fold ✅ eingerichtet
+Home Assistant hat dafür den Dienst **`notify.phonebox`**. Er funktioniert wie jede andere Benachrichtigung: In einer Automation *Aktion hinzufügen › Benachrichtigungen › phonebox*, Titel und Nachricht eintragen. Auf dem Fold erscheint eine Karte mit Vibration.
+
+So ist es aufgebaut:
+- **PhoneBox:** *Telefon & Verbindung › WLAN & Tailscale* „Verbindung ohne USB-Kabel erlauben“ ist an. Port 8766 nimmt Hinweise nur mit dem **Webhook-Schlüssel** an.
+- **Home Assistant `secrets.yaml`:** `phonebox_webhook: "Bearer <Schlüssel>"` (von dir eingetragen).
+- **Home Assistant `configuration.yaml`:**
+  ```yaml
+  notify:
+    - platform: rest
+      name: phonebox
+      resource: "https://192.168.178.222:8766/api/notify"
+      method: POST_JSON
+      headers:
+        authorization: !secret phonebox_webhook
+      message_param_name: text
+      title_param_name: title
+      verify_ssl: false
+      data:
+        vibrate: true
+  ```
+  `192.168.178.222` ist der Mac mini am Kabel. Ändert sich seine Adresse, muss sie hier angepasst werden. Am besten gibst du ihm in der FRITZ!Box eine feste Adresse („Diesem Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen“).
+- **Selbst testen:** *Entwicklerwerkzeuge › Aktionen*, `notify.phonebox`, Nachricht „Test“, ausführen.
+
+**Diese Automationen schicken jetzt zusätzlich einen Hinweis ans Fold** (als letzter Schritt mit „bei Fehler weitermachen“, die Push-Nachricht ans Flip 7 bleibt also unberührt):
+
+| Automation | Hinweis auf dem Fold |
+|---|---|
+| Geschirrspüler fertig – Durchsage | 🍽️ Geschirrspüler fertig, mit Verbrauch in kWh |
+| Müllabfuhr – Erinnerung am Vorabend (16 Uhr) | 🗑️ Morgen Abfuhr, mit den Abfallarten |
+| Gartenteich Pumpenausfall ALARM | 🐟 Teichpumpe ausgefallen. Die Automation hatte einen Tippfehler im Entitätsnamen (`…_pumpe_laeuft` statt `…_pumpe_lauft`) und konnte nie auslösen; das ist behoben. |
+| **neu:** Rauchalarm – Hinweis aufs Fold | 🚨 Rauchalarm, mit dem Namen des Melders (alle 14 X-Sense-Melder und die Basisstation) |
+
+**Woher weiß Home Assistant, dass die Teichpumpe läuft?** Die Pumpe hängt an der schaltbaren Steckdose „Gartenteich“, die ihren Stromverbrauch misst. Der Sensor „Gartenteich Pumpe läuft“ ist an, solange die Steckdose mindestens 5 W misst. Unter 5 W für 15 Minuten, während „Teich-Saison aktiv“ an ist, löst der Alarm aus. Das passiert auch, wenn jemand die Steckdose ausschaltet.
 
 Genauso kann Home Assistant **Werte** schicken (`/api/push/<name>`), die ein Widget „Push-Wert“ anzeigt, zum Beispiel den Hausverbrauch.
 

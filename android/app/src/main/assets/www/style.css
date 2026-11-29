@@ -1958,3 +1958,10 @@ body.fold-tabletop #approval .ap-card { max-height: 100%; }
 
 /* StreamDESK: Home Assistant tiles a little narrower, so four fit side by side in half of a Fold (L posture) */
 .ha-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+/* …and compact tiles where a page row is short: the upper half of the L and the outer screen */
+body.fold-tabletop .w-ha, body[data-fold="cover"] .w-ha { padding: 6px 8px; gap: 3px; }
+body.fold-tabletop .ha-grid, body[data-fold="cover"] .ha-grid { grid-auto-rows: minmax(0, 1fr); gap: 5px; }
+body.fold-tabletop .ha-tile, body[data-fold="cover"] .ha-tile { padding: 3px 8px; gap: 0; border-radius: 10px; min-height: 0; }
+body.fold-tabletop .ha-ico, body[data-fold="cover"] .ha-ico { font-size: 16px; }
+body.fold-tabletop .ha-name, body[data-fold="cover"] .ha-name { font-size: 11px; }
+body.fold-tabletop .ha-state, body[data-fold="cover"] .ha-state { font-size: 14px; }
