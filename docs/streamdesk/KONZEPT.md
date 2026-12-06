@@ -127,3 +127,73 @@ Die Z-Stellung (eine Hälfte liegt, die andere leicht angewinkelt) hat sich als 
 2. **Ordnername:** `SteamDESK` → `StreamDESK`? Das machst du am besten selbst, wenn diese Sitzung beendet ist.
 3. **Prioritäten:** Welche drei Dinge aus Abschnitt 3 willst du zuerst?
 4. **Glukose:** Soll das Widget rein, und woher kommen die Daten am liebsten?
+
+---
+
+## 7. Groß gedacht (06.12.2026)
+
+### Was andere mit ihren Stream Decks machen
+Eine Recherche (Elgato-Marktplatz, Entwickler-Foren, dev.to, GitHub) ergibt fünf Muster, die Leute am meisten loben:
+
+1. **Meetings mit einem Druck steuern, mit sichtbarem Zustand:** Mikro, Kamera und Auflegen. Wichtiger als die Taste ist die Farbe „im Call“, oft auch als Lampe an der Tür.
+2. **Seiten, die der App im Vordergrund folgen:** Das Pult zeigt von selbst die passenden Tasten.
+3. **Routinen auf einer Taste:** Ein Druck startet Programme, ordnet Fenster und stellt Licht und Fokus ein (Tagesstart, Projektstart, Feierabend).
+4. **Zustand, der sich von selbst meldet:** CI-Builds, Smart-Home-Warnungen, KI-Sitzungen in Ampelfarben. Die Anzeige mit Handlungsmöglichkeit schlägt die bloße Kurztaste.
+5. **Textbausteine und Prompts:** wiederkehrende Antworten, Prompt-Vorlagen auf markierten Text, Git-Befehle.
+
+Der Trend 2025/26: **KI-Agenten bekommen Tasten und Statusanzeigen.** Elgato hat Claude-Profile und seit 7.4 eine MCP-Schnittstelle. Das Projekt agentsd zeigt Claude-Sitzungen in Farben (arbeitet, wartet auf Freigabe, fragt nach, fertig) und stellt wartende Sitzungen in eine Schlange. StreamDESK kann davon schon viel und hat zwei Vorteile, die kein Stream Deck hat: **ein großes Display mit Platz für Kontext** und **die Fold-Haltung als Geste**.
+
+### Sofort machbar, ohne neuen Code
+PhoneBox bringt eine Regel-Maschine mit, die wir noch gar nicht nutzen. Sie reagiert unter anderem auf `session-waiting`, `app-in-front`, `mic-in-use`, `camera-in-use`, `calendar-event`, `ci-failed`, `quota-above`, `idle` und `time` und kann zur Seite springen, eine Notiz zeigen oder eine Kurztaste auslösen.
+
+| Regel | Wirkung |
+|---|---|
+| Claude wartet → Seite „KI“ | Das Fold springt zur Freigabe, egal welche Seite gerade offen ist. |
+| FaceTime/Zoom/Teams vorne oder Mikro an → Seite „Meeting“ | Stumm, Kamera, Auflegen und eine Uhr erscheinen von selbst. |
+| VS Code/Terminal vorne → Seite „Arbeit“ | Git-, Test- und Claude-Tasten. |
+| Musik spielt → Seite „Musik“ (nur ohne Claude-Arbeit) | Cover, Liedtext, Lautstärke. |
+| 22 Uhr → Seite „Leiste“ gedimmt | Nachttisch-Modus light. |
+
+### Die großen Ideen
+
+#### 1. Agenten-Leitstand: das Fold als Tower für alle Claude-Sitzungen ⭐
+Du arbeitest den ganzen Tag mit Claude Code, oft in mehreren Sitzungen. Das Fold wird der Ort, an dem du sie *führst*, statt zwischen Fenstern zu suchen.
+- **Sitzungsband oben:** jede Sitzung eine Kachel in der Projektfarbe mit Zustand (arbeitet / wartet / fragt / fertig) und dem, was sie gerade tut („bearbeitet main.js“, „Tests laufen: 42/42“). Die Daten kommen aus den Claude-Code-Hooks (`PreToolUse`, `PostToolUse`, `Stop`, `Notification`), die der Agent schon für die Freigaben annimmt.
+- **Warteschlange unten:** Freigaben und Rückfragen nacheinander, mit Risiko-Ampel und einem Satz Kontext. Rückfragen mit Auswahl beantwortest du mit einem Tipp.
+- **Unterwegs freigeben:** über LAN oder Tailscale auch vom Sofa. Das Fold vibriert nur, wenn eine Sitzung wirklich blockiert.
+- **Fertig-Gong:** Eine Sitzung ist durch → kurzer Ton, die Kachel wird grün, mit einer Zeile Ergebnis.
+
+#### 2. Claude benutzt das Fold: StreamDESK als MCP-Bildschirm ⭐
+Bisher sendet nur der Mac an das Fold. Umgekehrt gedacht: **Claude bekommt Werkzeuge, um das Fold selbst zu nutzen.** Ein kleiner MCP-Server um die vorhandenen Endpunkte (`/api/push`, `/api/notify`, `/api/goto`, Einstellungen):
+- „Zeig mir das Ergebnis auf dem Fold“ → Diagramm, Tabelle oder Checkliste als Widget.
+- Claude fragt dich *auf dem Fold* mit Knöpfen („Variante A oder B?“), während du am Mac weiterarbeitest.
+- Claude baut dir Seiten auf Zuruf: „Mach mir eine Seite fürs Volleyball-Turnier am Samstag“. Genau das, was Elgato gerade mit Stream Deck 8 und MCP einführt, nur offen und mit großem Display.
+
+#### 3. Kontext-Autopilot mit Rahmen-Licht
+Das Panel weiß, was du gerade tust, und zeigt es aus dem Augenwinkel:
+- Die Regeln oben schalten die Seiten.
+- Ein **farbiger Bildschirmrand** zeigt den Gesamtzustand: orange = Claude wartet, rot = Alarm im Haus, grün pulsierend = PV-Überschuss, violett = im Call.
+- Im Call schaltet Home Assistant zusätzlich ein Licht an der Bürotür („On Air“).
+
+#### 4. Haus-Lagezentrum statt Kachelwand
+Nicht alle Werte gleichzeitig, sondern **was jetzt zählt**:
+- **Energiefluss** als animiertes Bild: PV → Haus / Batterie / Netz / Wärmepumpe.
+- **Empfehlung statt Zahl:** „3,2 kW Überschuss: jetzt die Spülmaschine starten“ mit Taste.
+- **Ausnahmen zuerst:** Teichpumpe aus, Rauchmelder, Fenster offen bei Heizen. Alles Normale bleibt klein.
+
+#### 5. Rituale über die Fold-Haltung
+Die Bewegung wird zur Taste:
+- **Morgens aufklappen** → Tagesbriefing: Termine, Wetter, Müll, Claude-Limits, was gestern liegen blieb.
+- **L aufstellen** → Arbeitsmodus: Fokus an, Bürolicht, Seite „Arbeit“.
+- **Zuklappen** → Feierabend-Check: ungepushte Commits, offene Sitzungen, Mac sperren.
+
+#### 6. Prompt-Tasten auf markierten Text
+Text am Mac markieren, auf dem Fold „Erklären“, „Korrigieren“, „Übersetzen“, „Elternbrief freundlicher“ oder „Feedback für Schülertext“ tippen. Claude antwortet, das Ergebnis liegt in der Zwischenablage und als Vorschau auf dem Fold. Gerade für die Schule spart das jeden Tag Zeit.
+
+#### 7. Stimme als Eingang
+Taste halten, sprechen: an die vorderste Claude-Sitzung, an Jarvis oder an Home Assistant („Kette 3 aus“). Das Fold-Mikro und ein Diktat-Widget gibt es schon.
+
+### Empfehlung
+1. **Heute:** die Regeln aus „Sofort machbar“ einrichten (kein Code, sofort spürbar).
+2. **Als Nächstes:** der **Agenten-Leitstand (1)**. Er passt am besten zu deinem Alltag und baut auf vorhandenen Hooks auf.
+3. **Danach:** der **MCP-Bildschirm (2)**. Damit wird StreamDESK etwas, das es so noch nicht gibt.

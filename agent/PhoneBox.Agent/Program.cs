@@ -1355,6 +1355,10 @@ app.MapDelete("/api/settings/shortcut-icon", (string id, HttpRequest req, Config
     }
 });
 
+// StreamDESK: Agenten-Leitstand and Claude on the Fold (MCP)
+StreamDeskLeitstand.Map(app);
+StreamDeskAsk.Map(app);
+
 app.Lifetime.ApplicationStarted.Register(() =>
     app.Logger.LogInformation("PhoneBox agent {Version} ready on http://127.0.0.1:{Port}, phone USB port {UsbPort} (config: {Path})",
         AppPaths.Version, Port, usb.Port, configPath));
