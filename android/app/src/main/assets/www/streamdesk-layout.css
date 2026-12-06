@@ -1,0 +1,33 @@
+/* StreamDESK: layout fixes for small tiles, above all on the Fold's outer display (882 × 344 CSS px). */
+
+/* Meeting timer: title on top, then the time next to Start and Reset. Stacked in a column, a 2-row tile on the outer
+   display squeezed the time to zero height and cut off the Reset button. */
+.w-meeting-timer.control-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 4px;
+}
+.w-meeting-timer > .w-title { grid-column: 1 / -1; }
+.w-meeting-timer > .deck-track { font-size: clamp(18px, 34cqh, 48px); line-height: 1; font-variant-numeric: tabular-nums; }
+.w-meeting-timer > .deck-button { min-height: 0; padding: 8px 14px; white-space: nowrap; }
+/* a narrow tile: the time gets its own row, the two buttons share the one below */
+@container (max-width: 300px) {
+  .w-meeting-timer > .deck-track { grid-column: 1 / -1; text-align: center; }
+}
+
+/* Quota ring: a label too long for the tile ends with "…" instead of running past both edges
+   (widgets/pc.js also drops the provider name first when it does not fit). */
+.w-quotaring .g-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* On air: the sign stays on one line; in a narrow, tall tile (Meeting page, Fold open flat) it broke into
+   "AUF / SENDUNG". 10cqw keeps the German text inside the tile. */
+.w-onair .oa-sign { white-space: nowrap; font-size: min(26cqh, 10cqw); }
+
+/* Home Assistant: exactly four tiles in a half-width, tall tile (Fold open flat) go 2 × 2 instead of three plus one
+   alone in a second row; four in one row would cut their names short. A short tile (L posture) keeps one row. */
+@container (min-width: 300px) and (max-width: 480px) and (min-height: 150px) {
+  .ha-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

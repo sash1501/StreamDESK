@@ -1936,6 +1936,8 @@ W.quotaring = {
       dial.style.setProperty('--qc', l.percent >= 95 ? '#ef4444' : l.percent >= 80 ? '#f59e0b' : 'var(--q)');
       dial.set(l.percent, Math.round(l.percent), '%', pace?.elapsed);
       label.textContent = `${st.logo} ${p.name} · ${quotaText(l.label)}`;
+      // StreamDESK: in a small tile the ring's colour and logo already say whose limit it is
+      if (label.scrollWidth > label.clientWidth + 1) label.textContent = `${st.logo} ${quotaText(l.label)}`;
       sub.textContent = fmtReset(l.resetsAt); // clock time in the phone's zone and language, then the time left
       sub.className = 'g-sub ' + (pace?.cls === 'over' ? 'hot' : '');
     };

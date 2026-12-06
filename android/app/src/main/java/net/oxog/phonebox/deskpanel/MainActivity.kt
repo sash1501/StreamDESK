@@ -512,7 +512,8 @@ class MainActivity : Activity(), SensorEventListener {
             WebViewCompat.addDocumentStartJavaScript(web, panelBootstrap(), setOf(PANEL_ORIGIN))
         web.addJavascriptInterface(Bridge(), "Android")
         // Lets you debug the panel from the computer via chrome://inspect.
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        // StreamDESK: always on – the self-built app runs only on your own Fold, and it is reachable only over USB debugging (adb).
+        WebView.setWebContentsDebuggingEnabled(true)
 
         if (panelPreferences.getBoolean(STORAGE_MOVED, false)) loadPanel() else moveStorage()
         hideSystemUi()
