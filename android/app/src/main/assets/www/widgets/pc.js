@@ -1956,7 +1956,7 @@ W.volume = {
       box.classList.toggle('vert', vertical());
       fill.style[vertical() ? 'height' : 'width'] = v + '%';
       fill.style[vertical() ? 'width' : 'height'] = '100%';
-      pct.textContent = muted ? 'muted' : v + '%';
+      pct.textContent = muted ? tp('muted') : v + '%';
       box.classList.toggle('muted', !!muted);
     };
     const fromPointer = (e) => {

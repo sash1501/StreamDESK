@@ -933,5 +933,5 @@
       "Battery care is off": "Akkupflege ist aus"
   });
   // Home Assistant states on the panel (widgets/pc.js, haState)
-  fix(I.PANEL.de, {"On": "Ein", "Off": "Aus", "Home": "Zuhause", "Away": "Unterwegs", "Auto": "Automatik", "Heat": "Heizen", "Cool": "Kühlen", "Heat/Cool": "Heizen/Kühlen", "Idle": "Bereit", "Playing": "Spielt", "Paused": "Pausiert", "Open": "Offen", "Closed": "Geschlossen", "Opening": "Öffnet", "Closing": "Schließt", "Locked": "Verriegelt", "Unlocked": "Entriegelt", "Cleaning": "Reinigt", "Docked": "Angedockt", "Standby": "Standby"});
+  fix(I.PANEL.de, {"On": "Ein", "Off": "Aus", "Home": "Zuhause", "Away": "Unterwegs", "Auto": "Automatik", "Heat": "Heizen", "Cool": "Kühlen", "Heat/Cool": "Heizen/Kühlen", "Idle": "Bereit", "Playing": "Spielt", "Paused": "Pausiert", "Open": "Offen", "Closed": "Geschlossen", "Opening": "Öffnet", "Closing": "Schließt", "Locked": "Verriegelt", "Unlocked": "Entriegelt", "Cleaning": "Reinigt", "Docked": "Angedockt", "Standby": "Standby", "muted": "stumm", "Nothing in the next {n} days": "Keine Termine in den nächsten {n} Tagen", "next {n} days": "nächste {n} Tage"});
 })();
