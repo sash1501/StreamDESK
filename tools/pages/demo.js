@@ -421,6 +421,14 @@
           pr('acme/infra', 77, 'Move staging to a new region', null, null, false, 'hubot')],
         myPrs: [pr('acme/api', 409, 'Cache user sessions in Redis', 'SUCCESS', 'APPROVED'), pr('acme/web', 1281, 'Faster image uploads', 'PENDING'),
           pr('acme/cli', 53, 'New "deploy" command', 'FAILURE', 'CHANGES_REQUESTED'), pr('acme/docs', 210, 'Getting started rewrite', null, null, true)] },
+      // StreamDESK control tower: the last tool per Claude session from the hooks (StreamDeskLeitstand.cs)
+      leitstand: {
+        'claude:1': { project: 'api-gateway', tool: 'Edit', target: 'rate-limit.ts', at: n - 20e3, promptAt: n - 4 * 60e3, stopAt: null },
+        'claude:2': { project: 'docs-site', tool: 'Read', target: 'getting-started.md', at: n - 3 * 60e3, promptAt: n - 5 * 60e3, stopAt: null },
+        'claude:4': { project: 'infra', tool: 'Bash', target: 'terraform plan', at: n - 30e3, promptAt: n - 2 * 60e3, stopAt: null },
+        'claude:5': { project: 'blog-engine', tool: 'Bash', target: 'npm test', at: n - 39 * 60e3, promptAt: n - 45 * 60e3, stopAt: n - 38 * 60e3 },
+        'claude:7': { project: 'design-system', tool: 'Write', target: 'tokens.json', at: n - 126 * 60e3, promptAt: n - 130 * 60e3, stopAt: n - 125 * 60e3 },
+      },
       // the same hook state and approval switch the settings page's demo shows (/api/workbuddy/hook, the defaults)
       workbuddy: { installed: false, approvals: false, sessions: true },
     };

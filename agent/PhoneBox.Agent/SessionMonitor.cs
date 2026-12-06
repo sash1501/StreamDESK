@@ -864,6 +864,7 @@ public static class WorkFeed
     {
         sessions = sessions.Snapshot(),
         github = gh.Snapshot(),
+        leitstand = StreamDeskLeitstand.Snapshot(sessions.Snapshot()), // StreamDESK: activity per Claude session
         workbuddy = workbuddy is null ? null : new { installed = hookInstalled, approvals = workbuddy.PhoneApprovals, sessions = workbuddy.Sessions },
     };
 }
