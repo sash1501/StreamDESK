@@ -30,6 +30,32 @@ public class StreamDeskGlucoseTests
     }
 
     [Fact]
+    public void Finds_the_German_named_Dexcom_sensor()
+    {
+        var r = StreamDeskGlucose.Pick(J("""
+        [{"entity_id":"sensor.kieltilda_dauer_der_blutzuckermessung","state":"2026-12-06T21:53:07+00:00","attributes":{}},
+         {"entity_id":"sensor.kieltilda_glukosetrend","state":"steady","attributes":{}},
+         {"entity_id":"sensor.kieltilda_glukosewert","state":"171","attributes":{"unit_of_measurement":"mg/dL"}}]
+        """), "")!;
+        Assert.Equal("sensor.kieltilda_glukosewert", r.Entity);
+        Assert.Equal(171, r.MgDl);
+        Assert.Equal("flat", r.Trend);
+    }
+
+    [Fact]
+    public void Finds_a_renamed_sensor_by_its_unit()
+    {
+        var r = StreamDeskGlucose.Pick(J("""
+        [{"entity_id":"sensor.wohnzimmer_temperatur","state":"21","attributes":{"unit_of_measurement":"°C"}},
+         {"entity_id":"sensor.tilda_cgm_wert","state":"6.0","attributes":{"unit_of_measurement":"mmol/L"}},
+         {"entity_id":"sensor.tilda_cgm_trend","state":"falling","attributes":{}}]
+        """), "")!;
+        Assert.Equal("sensor.tilda_cgm_wert", r.Entity);
+        Assert.Equal(108, r.MgDl);
+        Assert.Equal("down", r.Trend);
+    }
+
+    [Fact]
     public void Named_entity_wins_and_unknown_gives_null()
     {
         Assert.Null(StreamDeskGlucose.Pick(J(States), "sensor.other"));

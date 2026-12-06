@@ -120,9 +120,21 @@ public sealed class StreamDeskGlucose(ConfigStore config, ILogger<StreamDeskGluc
         return Pick(doc.RootElement, entity);
     }
 
+    // the Dexcom integration names its entities in Home Assistant's language: "_glucose_value" in English,
+    // "_glukosewert" in German; and a renamed device gets new ids. So the search also takes any sensor in mg/dL or mmol/L.
+    private static readonly string[] ValueSuffixes = ["_glucose_value", "_glukosewert"];
+
+    private static string? UnitOf(JsonElement e) =>
+        e.TryGetProperty("attributes", out var a) && a.ValueKind == JsonValueKind.Object && a.TryGetProperty("unit_of_measurement", out var u)
+            && u.ValueKind == JsonValueKind.String ? u.GetString() : null;
+
+    private static bool GlucoseUnit(string? unit) => unit != null
+        && (unit.Equals("mg/dL", StringComparison.OrdinalIgnoreCase) || unit.Contains("mmol", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>
-    /// The glucose reading in a Home Assistant /api/states answer: <paramref name="entity"/>, or with "" the first
-    /// sensor whose id ends in "_glucose_value" (Dexcom). Its trend comes from the sibling "_glucose_trend" sensor.
+    /// The glucose reading in a Home Assistant /api/states answer: <paramref name="entity"/>, or with "" the Dexcom sensor
+    /// (an id ending in "_glucose_value" / "_glukosewert" first, else the first sensor in mg/dL or mmol/L). Its trend comes
+    /// from the sensor beside it whose state is a trend word ("steady", "rising_slightly", …), the one sharing the longest id prefix.
     /// </summary>
     internal static Reading? Pick(JsonElement states, string entity)
     {
@@ -130,9 +142,10 @@ public sealed class StreamDeskGlucose(ConfigStore config, ILogger<StreamDeskGluc
         var byId = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var e in states.EnumerateArray())
             if (e.TryGetProperty("entity_id", out var id) && id.GetString() is { } s) byId[s] = e;
+        var sensors = byId.Keys.Where(k => k.StartsWith("sensor.", StringComparison.Ordinal)).OrderBy(k => k, StringComparer.Ordinal).ToList();
         var chosen = entity.Length > 0 ? entity
-            : byId.Keys.Where(k => k.StartsWith("sensor.", StringComparison.Ordinal) && k.EndsWith("_glucose_value", StringComparison.Ordinal))
-                .OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault();
+            : sensors.FirstOrDefault(k => ValueSuffixes.Any(x => k.EndsWith(x, StringComparison.Ordinal)))
+              ?? sensors.FirstOrDefault(k => GlucoseUnit(UnitOf(byId[k])));
         if (chosen == null || !byId.TryGetValue(chosen, out var st)) return null;
         var attrs = st.TryGetProperty("attributes", out var a) ? a : default;
         string? A(string n) => attrs.ValueKind == JsonValueKind.Object && attrs.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
@@ -144,14 +157,20 @@ public sealed class StreamDeskGlucose(ConfigStore config, ILogger<StreamDeskGluc
             if (st.TryGetProperty(f, out var t) && t.ValueKind == JsonValueKind.String && DateTimeOffset.TryParse(t.GetString(), CultureInfo.InvariantCulture, out var dt))
             { at = Math.Max(at, dt.ToUnixTimeMilliseconds()); }
         string? trendEntity = null, trend = null;
-        var trendOpt = chosen.EndsWith("_glucose_value", StringComparison.Ordinal) ? chosen[..^"_glucose_value".Length] + "_glucose_trend" : null;
-        if (trendOpt != null && byId.TryGetValue(trendOpt, out var tr) && tr.TryGetProperty("state", out var ts))
-        {
-            trendEntity = trendOpt;
-            trend = Trend(ts.GetString());
-        }
+        var device = chosen.Contains('_') ? chosen[..chosen.LastIndexOf('_')] : chosen;
+        trendEntity = sensors.Where(k => k != chosen && k.StartsWith(device, StringComparison.Ordinal) && k.Contains("trend", StringComparison.Ordinal)
+                && byId[k].TryGetProperty("state", out var ts) && Trend(ts.GetString()) != null)
+            .OrderByDescending(k => CommonPrefix(k, chosen)).FirstOrDefault();
+        if (trendEntity != null) trend = Trend(byId[trendEntity].GetProperty("state").GetString());
         else trend = Trend(A("trend") ?? A("trend_description") ?? A("direction"));
         return new Reading(chosen, A("friendly_name") ?? chosen, unit, mgdl, trend, trendEntity, at);
+    }
+
+    private static int CommonPrefix(string a, string b)
+    {
+        var n = 0;
+        while (n < a.Length && n < b.Length && a[n] == b[n]) n++;
+        return n;
     }
 
     /// <summary>A Home Assistant state in mg/dL: a number, converted from mmol/L when that is the unit.</summary>
