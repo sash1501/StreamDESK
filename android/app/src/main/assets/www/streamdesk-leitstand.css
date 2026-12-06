@@ -1,1 +1,134 @@
-/* StreamDESK: Agenten-Leitstand */
+/* StreamDESK: Agenten-Leitstand (widgets/leitstand.js) and the frame light.
+   States: waiting = orange (pulses with the frame light), busy = blue, done = green, ready = grey; an idle tile older
+   than half an hour fades. The widget box is a size container (.w), so the tiles follow the space they get: roomy on a
+   full page, one line each on a short card (upper half of the L, the outer screen). */
+
+.w-leitstand {
+  --lt-wait: #fb923c; --lt-busy: #60a5fa; --lt-done: #22c55e; --lt-ready: #94a3b8;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+}
+.lt-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lt-title { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #d97757; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt-sum { margin-inline-start: auto; display: flex; gap: 10px; flex: 0 0 auto; }
+.lt-count { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--text); }
+.lt-count i { width: 8px; height: 8px; border-radius: 50%; background: var(--lt-c); box-shadow: 0 0 8px var(--lt-c); }
+.lt-count.lt-waiting { --lt-c: var(--lt-wait); }
+.lt-count.lt-busy { --lt-c: var(--lt-busy); }
+.lt-count.lt-done { --lt-c: var(--lt-done); }
+
+.lt-grid {
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); align-content: start;
+  scrollbar-width: none;
+}
+.lt-grid::-webkit-scrollbar { display: none; }
+/* one or two sessions take the room they get */
+.lt-grid.lt-few { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.lt-empty { min-height: 60px; font-size: 14px; }
+
+.lt-tile {
+  --lt-c: var(--lt-done);
+  position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px 9px 15px;
+  border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06);
+  color: var(--text); font: inherit; text-align: start; cursor: default; overflow: hidden;
+  transition: opacity .4s ease, border-color 1.5s ease-in-out, background-color 1.5s ease-in-out, box-shadow 1.5s ease-in-out;
+}
+/* the state colour as a bar along the start edge */
+.lt-tile::before { content: ''; position: absolute; inset-block: 8px; inset-inline-start: 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--lt-c); }
+.lt-tile.lt-busy { --lt-c: var(--lt-busy); background: rgba(96, 165, 250, .07); }
+.lt-tile.lt-waiting { --lt-c: var(--lt-wait); cursor: pointer; background: rgba(251, 146, 60, .12); border-color: rgba(251, 146, 60, .45); }
+.lt-tile.lt-done { --lt-c: var(--lt-done); }
+.lt-tile.lt-ready { --lt-c: var(--lt-ready); }
+.lt-tile.lt-stale { opacity: .45; }
+.lt-tile:focus-visible { outline: 2px solid var(--accent, #fff); }
+.lt-tile.lt-waiting:active { transform: scale(.985); }
+body.sd-pulse .lt-tile.lt-waiting { background: rgba(251, 146, 60, .2); border-color: rgba(251, 146, 60, .85); box-shadow: 0 0 18px rgba(251, 146, 60, .25); }
+
+.lt-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* the project keeps its name; the chip gives way first (its text ends in "…", the colour still says it) */
+.lt-proj { flex: 0 1 auto; min-width: 2.5em; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt-chip {
+  flex: 0 100 auto; min-width: 22px; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px 3px 7px; border-radius: 999px; overflow: hidden;
+  font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--lt-c);
+  background: color-mix(in srgb, var(--lt-c) 16%, transparent);
+}
+.lt-chip b { font-weight: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lt-chip i { flex: 0 0 auto; }
+.lt-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--lt-c); }
+.lt-busy .lt-chip i, .lt-waiting .lt-chip i { box-shadow: 0 0 8px var(--lt-c); }
+.lt-waiting .lt-chip { color: #1a0f05; background: var(--lt-wait); }
+.lt-waiting .lt-chip i { background: #1a0f05; box-shadow: none; }
+.lt-name { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt-act {
+  font-size: 14px; line-height: 1.3; color: var(--text); opacity: .92; overflow: hidden; word-break: break-word;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.lt-act:empty { display: none; }
+.lt-done .lt-act, .lt-ready .lt-act { color: var(--muted); }
+.lt-time { font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 2px; }
+
+/* a short card (upper half of the L posture, the outer screen, a small widget): tighter tiles, one line of activity */
+/* a big card (a whole page of the open Fold): bigger tiles, readable from across the desk */
+@container (min-height: 480px) and (min-width: 560px) {
+  .w-leitstand .lt-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); grid-auto-rows: minmax(128px, auto); gap: 12px; }
+  .w-leitstand .lt-tile { padding: 14px 16px 12px 20px; gap: 5px; border-radius: 18px; }
+  .w-leitstand .lt-tile::before { inset-block: 12px; width: 5px; }
+  .w-leitstand .lt-proj { font-size: 22px; }
+  .w-leitstand .lt-chip { font-size: 14px; padding: 4px 11px 4px 9px; }
+  .w-leitstand .lt-chip i { width: 8px; height: 8px; }
+  .w-leitstand .lt-name { font-size: 15px; }
+  .w-leitstand .lt-act { font-size: 17px; }
+  .w-leitstand .lt-time { font-size: 14px; }
+  .w-leitstand .lt-title { font-size: 13px; }
+  .w-leitstand .lt-count { font-size: 15px; }
+}
+@container (max-height: 420px) {
+  .w-leitstand .lt-grid { gap: 6px; }
+  .w-leitstand .lt-tile { padding: 7px 10px 6px 13px; gap: 1px; border-radius: 12px; }
+  .w-leitstand .lt-proj { font-size: 15px; }
+  .w-leitstand .lt-act { -webkit-line-clamp: 1; font-size: 13px; }
+  .w-leitstand .lt-name, .w-leitstand .lt-time { font-size: 11.5px; }
+}
+/* very short: each session one row (project · chip · activity · time) */
+@container (max-height: 230px) {
+  .w-leitstand .lt-title { font-size: 11px; }
+  .w-leitstand .lt-grid, .w-leitstand .lt-grid.lt-few { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 4px; }
+  .w-leitstand .lt-tile { flex-direction: row; align-items: center; gap: 8px; padding: 4px 10px 4px 12px; border-radius: 10px; }
+  .w-leitstand .lt-tile::before { inset-block: 5px; width: 3px; }
+  .w-leitstand .lt-top { flex: 0 0 auto; max-width: 62%; }
+  .w-leitstand .lt-chip { margin-inline-start: 0; }
+  .w-leitstand .lt-proj { font-size: 14px; }
+  .w-leitstand .lt-chip { padding: 1px 7px 1px 6px; font-size: 11px; }
+  .w-leitstand .lt-name { display: none; }
+  .w-leitstand .lt-act { flex: 1; min-width: 0; -webkit-line-clamp: 1; font-size: 12.5px; }
+  .w-leitstand .lt-time { margin: 0; padding: 0; flex: 0 0 auto; }
+}
+@container (max-height: 120px) {
+  .w-leitstand .lt-head { display: none; }
+}
+/* narrow (a third of the screen or less): the chip says it with its dot */
+@container (max-width: 300px) {
+  .w-leitstand .lt-proj { font-size: 15px; }
+  .w-leitstand .lt-chip { font-size: 11px; }
+}
+
+/* the L posture's upper half and the outer screen have short page rows: keep the card's own padding small there too */
+body.fold-tabletop .w-leitstand, body[data-fold="cover"] .w-leitstand { padding: 7px 10px; gap: 6px; }
+
+/* ---------- frame light: the screen edges glow orange while a Claude session waits for you ---------- */
+#sd-frame {
+  position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: 0; will-change: opacity;
+  box-shadow:
+    inset 0 0 0 2px rgba(251, 146, 60, .6),
+    inset 0 0 26px 4px rgba(251, 146, 60, .42),
+    inset 0 0 80px 12px rgba(251, 146, 60, .16);
+  transition: opacity .8s ease;
+}
+body.sd-waiting #sd-frame { opacity: .55; transition: opacity 1.5s ease-in-out; }
+body.sd-waiting.sd-pulse #sd-frame { opacity: 1; }
+body.night #sd-frame { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #sd-frame, body.sd-waiting #sd-frame, .lt-tile { transition: none; }
+  body.sd-waiting #sd-frame { opacity: .85; }
+}

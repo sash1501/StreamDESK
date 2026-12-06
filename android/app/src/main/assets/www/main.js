@@ -1422,7 +1422,19 @@ const submitting = new Set();
 
 function stillOpen(items) {
   // a list request sent before a card expired can answer after the card was taken off: it must not come back
-  return items.filter((x) => !answered.has(x.id) && !(typeof x.expiresAt === 'number' && x.expiresAt <= approvalNow()));
+  return items.filter((x) => !answered.has(x.id) && !(typeof x.expiresAt === 'number' && x.expiresAt <= approvalNow()))
+    .sort((a, b) => (b.id === preferredApproval) - (a.id === preferredApproval)); // StreamDESK: a tapped one stays in front
+}
+
+// StreamDESK: the control tower (widgets/leitstand.js) puts the prompt of a tapped session in front, and keeps it there.
+let preferredApproval = null;
+export function focusApproval(id) {
+  const i = approvals.findIndex((x) => x.id === id);
+  if (i < 0) return false;
+  preferredApproval = id;
+  if (i > 0) approvals.unshift(...approvals.splice(i, 1));
+  renderApproval();
+  return true;
 }
 
 // The card's expiresAt is a timestamp of the agent's clock, so the countdown and the lock

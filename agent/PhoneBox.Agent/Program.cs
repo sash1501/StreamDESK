@@ -1043,6 +1043,7 @@ app.MapPost(ClaudeHook.ContinuedEndpoint, async (HttpRequest req, ApprovalStore 
     {
         using var doc = await JsonDocument.ParseAsync(req.Body, cancellationToken: req.HttpContext.RequestAborted);
         ClaudeHook.Continued(doc.RootElement, approvals);
+        StreamDeskLeitstand.Record(doc.RootElement); // StreamDESK: the control tower's "what is it doing"
     }
     catch (JsonException) { }
     return Results.Text("");
