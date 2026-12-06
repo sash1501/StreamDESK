@@ -1,0 +1,160 @@
+/* StreamDESK: DESK-Radar (widgets/streamdesk-radar.js).
+   Colours: red = a site is down, orange = not pushed, yellow = changes not committed, grey = soft hints (no remote, not
+   checked), green = all well. The widget box is a size container (.w): the base rules are the short card (upper half of
+   the L, 829 × 335; the outer screen, 882 × 344) with two columns of one-line rows; a whole page of the open Fold
+   (829 × 690) gets one column of bigger rows with words on the tags. */
+
+.w-desk-radar {
+  --rd-red: #ef4444; --rd-orange: #fb923c; --rd-yellow: #facc15; --rd-green: #22c55e; --rd-soft: #94a3b8;
+  padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+
+/* ---------- header: light, title, counts ---------- */
+.rd-head { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 0 0 auto; }
+.rd-lamp { --c: var(--rd-soft); flex: 0 0 auto; width: 11px; height: 11px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.rd-lamp.rd-red { --c: var(--rd-red); }
+.rd-lamp.rd-orange { --c: var(--rd-orange); }
+.rd-lamp.rd-yellow { --c: var(--rd-yellow); }
+.rd-lamp.rd-green { --c: var(--rd-green); }
+.rd-lamp.rd-grey { box-shadow: none; opacity: .6; }
+.rd-title { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.rd-pills { margin-inline-start: auto; display: flex; gap: 7px; min-width: 0; overflow: hidden; }
+.rd-pill {
+  --c: var(--rd-soft); display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0;
+  padding: 3px 10px 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent);
+  font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap;
+}
+.rd-pill > i { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.rd-pill > span { overflow: hidden; text-overflow: ellipsis; }
+.rd-pill .rd-s { display: none; }
+.rd-p-ok { --c: var(--rd-green); }
+.rd-p-red { --c: var(--rd-red); color: #fff; background: color-mix(in srgb, var(--rd-red) 70%, transparent); }
+.rd-p-red > i { background: #fff; }
+.rd-p-dirty { --c: var(--rd-yellow); }
+.rd-p-up { --c: var(--rd-orange); }
+.rd-p-wait { --c: var(--rd-soft); color: var(--muted); }
+
+/* ---------- the list: only what needs attention ---------- */
+.rd-list {
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  scrollbar-width: none;
+}
+.rd-list::-webkit-scrollbar { display: none; }
+.rd-empty { min-height: 60px; font-size: 14px; }
+
+.rd-row {
+  --c: var(--rd-soft);
+  position: relative; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto; align-items: center;
+  column-gap: 8px; min-width: 0; padding: 6px 11px 6px 14px; border-radius: 11px;
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06);
+  color: var(--text); font: inherit; text-align: start; cursor: pointer; overflow: hidden;
+}
+/* the urgency as a bar along the start edge */
+.rd-row::before { content: ''; position: absolute; inset-block: 7px; inset-inline-start: 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+.rd-row.rd-site { --c: var(--rd-red); background: rgba(239, 68, 68, .12); border-color: rgba(239, 68, 68, .4); }
+.rd-row.rd-unpushed { --c: var(--rd-orange); }
+.rd-row.rd-dirty { --c: var(--rd-yellow); }
+.rd-row.rd-noremote, .rd-row.rd-error { --c: var(--rd-soft); }
+.rd-row.rd-noremote .rd-name, .rd-row.rd-error .rd-name { color: var(--muted); font-weight: 600; }
+.rd-row:active { transform: scale(.99); }
+.rd-row:focus-visible { outline: 2px solid var(--accent, #fff); }
+.rd-row.rd-open { grid-column: 1 / -1; background: rgba(255, 255, 255, .07); }
+.rd-row.rd-open .rd-w { display: inline; }
+
+.rd-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-tags { display: flex; gap: 5px; min-width: 0; overflow: hidden; }
+.rd-tag {
+  --c: var(--rd-soft); flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 2px;
+  padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent);
+}
+.rd-tag b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rd-tag b:empty { display: none; }
+.rd-t-site { --c: #fff; background: var(--rd-red); }
+.rd-t-up { --c: var(--rd-orange); }
+.rd-t-dirty { --c: var(--rd-yellow); }
+.rd-t-soft { --c: var(--rd-soft); font-weight: 500; }
+/* the words of a tag ("nicht gepusht", "Dateien") only where a row has room for them */
+.rd-w { display: none; }
+.rd-age { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rd-detail {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px 16px; padding-top: 5px; margin-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, .08); font-size: 13px; line-height: 1.35; color: var(--muted);
+}
+.rd-detail > span:first-child { color: var(--text); }
+
+/* nothing to do */
+.rd-allgood { grid-column: 1 / -1; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; text-align: center; color: var(--muted); font-size: 13px; }
+.rd-allgood b { font-size: 18px; color: var(--text); }
+.rd-check {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 700;
+  color: #06280f; background: var(--rd-green); box-shadow: 0 0 22px color-mix(in srgb, var(--rd-green) 45%, transparent);
+}
+.rd-list:has(> .rd-allgood) { align-content: center; }
+
+/* ---------- footer: the clean ones as a number, today's projects, the age of the data ---------- */
+.rd-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.rd-foot:empty { display: none; }
+.rd-clean { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+.rd-clean i { font-style: normal; font-weight: 700; color: var(--rd-green); }
+.rd-today { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rd-today em { font-style: normal; color: var(--dim); }
+.rd-stand { margin-inline-start: auto; flex: 0 0 auto; color: var(--dim); }
+
+/* ---------- a whole page (829 × 690): one column of bigger rows, the tags with words ---------- */
+@container (min-height: 480px) and (min-width: 560px) {
+  .w-desk-radar .rd-head { margin: 4px 4px 2px; }
+  .w-desk-radar .rd-foot { margin: 2px 4px 2px; }
+  .w-desk-radar .rd-head { gap: 11px; }
+  .w-desk-radar .rd-list { margin-block: 4px; }
+  .w-desk-radar .rd-lamp { width: 14px; height: 14px; }
+  .w-desk-radar .rd-title { font-size: 13px; }
+  .w-desk-radar .rd-pills { gap: 9px; }
+  .w-desk-radar .rd-pill { font-size: 15px; padding: 5px 12px 5px 10px; }
+  .w-desk-radar .rd-pill > i { width: 8px; height: 8px; }
+  .w-desk-radar .rd-list { grid-template-columns: 1fr; gap: 8px; }
+  .w-desk-radar .rd-row { padding: 12px 16px 12px 20px; border-radius: 15px; column-gap: 12px; }
+  .w-desk-radar .rd-row::before { inset-block: 11px; width: 5px; }
+  .w-desk-radar .rd-name { font-size: 20px; }
+  .w-desk-radar .rd-tag { font-size: 14px; padding: 2px 10px; gap: 3px; }
+  .w-desk-radar .rd-w { display: inline; }
+  .w-desk-radar .rd-age { font-size: 14px; }
+  .w-desk-radar .rd-detail { font-size: 15px; gap: 4px 20px; padding-top: 8px; margin-top: 8px; }
+  .w-desk-radar .rd-foot { font-size: 14.5px; gap: 18px; }
+  .w-desk-radar .rd-allgood { font-size: 16px; gap: 8px; }
+  .w-desk-radar .rd-allgood b { font-size: 26px; }
+  .w-desk-radar .rd-check { width: 64px; height: 64px; font-size: 34px; }
+  /* many projects to show: two columns again, a little smaller */
+  .w-desk-radar.rd-many .rd-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .w-desk-radar.rd-many .rd-row { padding: 9px 13px 9px 17px; }
+  .w-desk-radar.rd-many .rd-name { font-size: 17px; }
+  .w-desk-radar.rd-many .rd-tag { font-size: 13px; }
+  .w-desk-radar.rd-many .rd-w { display: none; }
+}
+/* a narrow card: the short form of the counts, the title goes first */
+@container (max-width: 640px) {
+  .w-desk-radar .rd-pill .rd-s { display: inline; }
+  .w-desk-radar .rd-pill:has(.rd-s) .rd-l { display: none; }
+}
+@container (max-width: 430px) {
+  .w-desk-radar .rd-title { display: none; }
+  .w-desk-radar .rd-foot .rd-today { display: none; }
+}
+/* very short (a two-row card): rows only, no footer */
+@container (max-height: 230px) {
+  .w-desk-radar .rd-foot { display: none; }
+  .w-desk-radar .rd-list { gap: 4px; }
+  .w-desk-radar .rd-row { padding: 3px 10px 3px 12px; border-radius: 9px; }
+  .w-desk-radar .rd-row::before { inset-block: 4px; width: 3px; }
+  .w-desk-radar .rd-name { font-size: 14px; }
+  .w-desk-radar .rd-check { width: 26px; height: 26px; font-size: 15px; }
+  .w-desk-radar .rd-allgood { flex-direction: row; gap: 8px; padding: 4px; }
+  .w-desk-radar .rd-allgood b { font-size: 15px; }
+}
+@container (max-height: 110px) {
+  .w-desk-radar .rd-list { display: none; }
+}
+
+/* the L posture's upper half and the outer screen have short page rows: a small card padding there too */
+body.fold-tabletop .w-desk-radar, body[data-fold="cover"] .w-desk-radar { padding: 8px 12px; gap: 6px; }

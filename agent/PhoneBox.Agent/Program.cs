@@ -119,6 +119,7 @@ if (OperatingSystem.IsMacOS())
 builder.Services.AddSingleton<CommandRunner>();
 builder.Services.AddSingleton<ApprovalStore>();
 builder.Services.AddSingleton<HomeAssistant>();
+builder.Services.AddSingleton<StreamDeskGlucose>(); // StreamDESK: CGM value from Home Assistant
 builder.Services.AddSingleton<AppConsole>();
 builder.Services.AddSingleton<Dictation>();
 builder.Services.AddSingleton<SpectrumAnalyzer>();
@@ -1358,7 +1359,9 @@ app.MapDelete("/api/settings/shortcut-icon", (string id, HttpRequest req, Config
 
 // StreamDESK: Agenten-Leitstand and Claude on the Fold (MCP)
 StreamDeskLeitstand.Map(app);
+StreamDeskRadar.Map(app); // StreamDESK: DESK-Radar (Git repositories and sites)
 StreamDeskAsk.Map(app);
+StreamDeskGlucose.Map(app);
 
 app.Lifetime.ApplicationStarted.Register(() =>
     app.Logger.LogInformation("PhoneBox agent {Version} ready on http://127.0.0.1:{Port}, phone USB port {UsbPort} (config: {Path})",

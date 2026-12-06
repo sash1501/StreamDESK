@@ -1,0 +1,88 @@
+/* StreamDESK: glucose widget (widgets/glucose.js), its corner badge and the glucose frame light.
+   Colours: in range green, high yellow, low red, urgent low deep red; old data grey. The widget box is a size container,
+   so the layout follows the room it gets: value beside the curve in a wide card, above it in a tall one, value alone
+   in a small one. */
+
+.w-glucose {
+  --gl-ok: #22c55e; --gl-high: #facc15; --gl-low: #f87171; --gl-urgent: #ef4444; --gl-stale: #94a3b8;
+  --gl-c: var(--gl-ok);
+  padding: 10px 12px; display: grid; gap: 6px 14px;
+  grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr);
+}
+.w-glucose[data-state="high"] { --gl-c: var(--gl-high); }
+.w-glucose[data-state="low"] { --gl-c: var(--gl-low); }
+.w-glucose[data-state="urgent"] { --gl-c: var(--gl-urgent); }
+.w-glucose[data-state="stale"], .w-glucose[data-state="none"] { --gl-c: var(--gl-stale); }
+
+.gl-now { display: flex; flex-direction: column; min-width: 0; justify-content: center; }
+.gl-name { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-big { display: flex; align-items: baseline; gap: .12em; line-height: 1; color: var(--gl-c); }
+.gl-value { font-size: clamp(34px, 30cqh, 112px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.gl-arrow { font-size: clamp(24px, 20cqh, 76px); font-weight: 600; }
+.gl-meta { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--muted, #94a3b8); white-space: nowrap; overflow: hidden; }
+.gl-unit { font-weight: 600; }
+.w-glucose[data-state="stale"] .gl-sub { color: var(--gl-high); }
+.gl-extra { font-size: 12px; color: var(--muted, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.gl-extra:empty { display: none; }
+.gl-msg { grid-column: 1 / -1; font-size: 13px; color: var(--muted, #94a3b8); text-align: center; align-self: center; }
+
+.gl-chart { min-height: 0; min-width: 0; position: relative; }
+.gl-svg { display: block; position: absolute; inset: 0; overflow: visible; }
+.gl-band { fill: rgba(34, 197, 94, .09); }
+.gl-lowline { stroke: rgba(248, 113, 113, .55); stroke-width: 1; stroke-dasharray: 4 4; }
+.gl-highline { stroke: rgba(250, 204, 21, .45); stroke-width: 1; stroke-dasharray: 4 4; }
+.gl-tick { stroke: rgba(148, 163, 184, .35); stroke-width: 1; }
+.gl-line { fill: none; stroke: var(--text, #e5e7eb); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
+.gl-dot { stroke: var(--card, #111); stroke-width: 2; fill: var(--gl-ok); }
+.gl-dot.gl-high { fill: var(--gl-high); } .gl-dot.gl-low { fill: var(--gl-low); } .gl-dot.gl-urgent { fill: var(--gl-urgent); } .gl-dot.gl-stale { fill: var(--gl-stale); }
+
+/* example data: marked so nobody takes it for a real reading */
+.w-glucose.gl-demo::after {
+  content: attr(data-demo-label); position: absolute; inset-block-start: 8px; inset-inline-end: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: .1em; padding: 2px 6px; border-radius: 6px;
+  color: #0b0b0b; background: #fbbf24;
+}
+.w-glucose.gl-demo { position: relative; }
+
+/* wide card: value left, curve right */
+@container (min-aspect-ratio: 8/5) {
+  .w-glucose { grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .gl-value { font-size: clamp(34px, 40cqh, 120px); }
+  .gl-arrow { font-size: clamp(24px, 26cqh, 80px); }
+}
+/* small card: the value alone */
+@container (max-height: 120px), (max-width: 200px) {
+  .gl-chart, .gl-extra { display: none; }
+  .w-glucose { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .gl-value { font-size: clamp(28px, 52cqh, 80px); }
+  .gl-arrow { font-size: clamp(20px, 36cqh, 56px); }
+}
+
+/* ---------- corner badge: the value on every page that does not show the widget ---------- */
+.gl-badge {
+  position: fixed; z-index: 94; inset-block-end: 8px; inset-inline-end: 10px; pointer-events: none;
+  padding: 3px 9px; border-radius: 999px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, .55); color: #22c55e; border: 1px solid currentColor; opacity: .85;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.gl-badge[data-state="high"] { color: #facc15; }
+.gl-badge[data-state="low"] { color: #f87171; }
+.gl-badge[data-state="urgent"] { color: #fff; background: #b91c1c; border-color: #fecaca; opacity: 1; }
+.gl-badge[data-state="stale"] { color: #94a3b8; }
+.gl-badge[hidden] { display: none; }
+body.night .gl-badge { opacity: .45; }
+
+/* ---------- frame light: low = red, urgent low = red and slowly breathing, high = yellow (no sound, ever) ---------- */
+#gl-frame {
+  position: fixed; inset: 0; z-index: 94; pointer-events: none; opacity: 0; --gl-f: 248, 113, 113;
+  box-shadow: inset 0 0 0 2px rgba(var(--gl-f), .6), inset 0 0 22px 3px rgba(var(--gl-f), .35), inset 0 0 70px 10px rgba(var(--gl-f), .12);
+  transition: opacity 1s ease;
+}
+body.gl-high #gl-frame { --gl-f: 250, 204, 21; opacity: .55; }
+body.gl-low #gl-frame { --gl-f: 248, 113, 113; opacity: .75; }
+body.gl-urgent #gl-frame { --gl-f: 239, 68, 68; opacity: .7; transition: opacity 2.5s ease-in-out; }
+body.gl-urgent.gl-pulse #gl-frame { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  #gl-frame, body.gl-urgent #gl-frame { transition: none; }
+  body.gl-urgent #gl-frame { opacity: .95; }
+}

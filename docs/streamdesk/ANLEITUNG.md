@@ -77,10 +77,12 @@ Zu finden im Editor unter *Regeln*. Mit der Priorität legst du fest, was gewinn
 | Meeting-App vorne | FaceTime, Zoom, Teams, Webex, Discord, Slack oder Meet im Vordergrund (3 s) | Seite „Meeting“ | 7 |
 | Kamera an | irgendeine App nutzt die Kamera | Seite „Meeting“ | 7 |
 | Mikro in Meeting-App | eine dieser Apps nutzt das Mikro | Seite „Meeting“ | 7 |
-| Arbeit | Claude, VS Code, Terminal oder Xcode 10 s vorne (danach 5 Min. Pause) | Seite „Leitstand“ | 3 |
+| Arbeit *(aus seit 06.12.)* | Claude, VS Code, Terminal oder Xcode 10 s vorne (danach 5 Min. Pause) | Seite „Leitstand“ | 3 |
 | Musik *(aus)* | Medien spielen 20 s | Seite „Musik“ | 2 |
 
 Das Mikro der Claude-App zählt absichtlich nicht als Meeting, weil die App es oft offen hält.
+
+Die Regel „Arbeit“ ist aus: Wer den ganzen Tag in Claude oder im Terminal arbeitet, hätte das Fold sonst dauernd auf dem Leitstand. Nützlich sind Regeln, die auf ein **Ereignis** reagieren (Claude wartet, Kamera geht an), nicht auf die App, die ohnehin vorne ist.
 
 ### Seite „Meeting“
 Tasten für **Mikro an/aus** (schaltet die Eingangslautstärke des Mac zwischen 0 und 80), Stumm, Bildschirm aus und Sperren, dazu Lautstärke, Gesprächsdauer, Uhr, „Auf Sendung“ und der nächste Termin.
@@ -106,6 +108,20 @@ StreamDESK liest die Nutzung mit dem Token des Terminal-Programms `claude`. Die 
 ```bash
 claude auth login
 ```
+
+### Tildas Zucker (Widget „Glukose (CGM)“)
+Auf der Seite „Home“ steht der aktuelle Wert groß, mit Trendpfeil, Veränderung in 5 Minuten, Anteil im Zielbereich und den letzten 3 Stunden als Kurve (grünes Band = Zielbereich).
+- **Bewusst leise:** kein Ton, keine Vibration. Bei *Tief* (unter 70) wird der Bildschirmrand rot, bei *sehr tief* (unter 55) atmet er langsam, bei *Hoch* (über 180) wird er gelb. Die Grenzen stellst du im Widget ein.
+- Auf allen anderen Seiten zeigt ein kleines Abzeichen unten rechts den Wert.
+- Kommt 12 Minuten kein neuer Wert, wird alles grau und es steht „seit … Min. kein neuer Wert“; dann färbt sich auch kein Rand.
+- Es ist ein Blick nebenbei, **kein Ersatz** für die Alarme von SugarDESK oder Dexcom.
+
+**Einmal einrichten (machst du selbst):** In Home Assistant *Einstellungen › Geräte & Dienste › Integration hinzufügen › Dexcom*. Dort meldest du dich mit Tildas Dexcom-Konto an (dieselben Zugangsdaten wie in SugarDESK, Server „außerhalb USA“), Einheit mg/dL. StreamDESK findet den Sensor `sensor.…_glucose_value` dann von selbst. Damit stehen die Werte auch in Home Assistant für spätere Lampen oder Hinweise bereit.
+
+### Seite „Projekte“ (DESK-Radar)
+Alle Git-Repos in `~/Programmierung` und deine Web-Apps auf dem Server auf einen Blick, mit Ausnahmen zuerst. Oben steht, wie viele Sites erreichbar sind, wie viele Projekte offene Änderungen haben und was nicht gepusht ist. Darunter stehen nur die Projekte mit Handlungsbedarf; alle anderen zählen als „sauber“. Ein Tipp auf ein Projekt klappt Details auf.
+- Geprüft wird alle 3 Minuten, aber nur lokal und ohne `git fetch`. Die Sites werden alle 5 Minuten geprüft.
+- Welche Sites geprüft werden, stellst du im Widget unter „Sites“ ein, eine pro Zeile.
 
 ### Seiten nur in bestimmten Haltungen
 - **Leiste** erscheint nur auf dem Außendisplay.

@@ -796,6 +796,23 @@
           { tool: 'Bash', detail: 'npm', at: n - 20e3, running: true },
         ] });
     }
+    // StreamDESK DESK radar: made-up projects and sites (the real ones come from StreamDeskRadar.cs: git status, HTTPS checks)
+    if (path === '/api/work/radar') {
+      const n = Date.now(), m = 60e3, d = 24 * 60 * m;
+      const site = (host, up, status, ms, repo, error = null) => ({ host, up, status, ms, repo, error });
+      return json({ at: n - 50e3, sitesAt: n - 2 * m, scanning: false, git: true, repos: 31, dirty: 3, unpushed: 2, noRemote: 1,
+        sites: [site('shop.example.com', false, 502, 141, 'shop-api'), site('docs.example.com', true, 200, 88, 'docs-site'),
+          site('status.example.com', true, 200, 63, null), site('admin.example.com', true, 401, 95, 'admin-panel'), site('blog.example.com', true, 200, 102, 'blog-engine')],
+        items: [
+          { name: 'shop-api', why: 'site', dirty: 0, ahead: 0, upstream: null, last: n - 3 * d, today: false, down: [{ host: 'shop.example.com', status: 502, error: null }] },
+          { name: 'api-gateway', why: 'unpushed', dirty: 4, ahead: 3, upstream: null, last: n - 25 * m, today: true, down: null },
+          { name: 'mobile-app', why: 'unpushed', dirty: 0, ahead: 1, upstream: 'none', last: n - 2 * d, today: false, down: null },
+          { name: 'design-system', why: 'dirty', dirty: 12, ahead: 0, upstream: null, last: n - 3 * 60 * m, today: true, down: null },
+          { name: 'infra', why: 'dirty', dirty: 1, ahead: 0, upstream: null, last: n - 9 * d, today: false, down: null },
+          { name: 'sketches', why: 'noremote', dirty: 0, ahead: null, upstream: 'noremote', last: n - 40 * d, today: false, down: null },
+        ],
+        today: ['api-gateway', 'design-system', 'docs-site'] });
+    }
     if (path === '/api/calendar') return json(calendar());
     if (path === '/api/docker') return json({ ...docker(), control: allows(await config(), (t) => t === 'docker') });
     // the MQTT widget: the state, the time of the last message and a kind of error, as the agent answers (never the broker or a topic)

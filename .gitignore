@@ -56,3 +56,5 @@ tools/ui-tests/test-results/
 
 *.log
 *.txt
+# Claude Code: Worktrees der Helfer-Agenten
+.claude/worktrees/
