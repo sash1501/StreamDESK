@@ -119,7 +119,7 @@ public sealed class AgentConfig
         wallpaperRev = wallpaperRev?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         pages = PagesFor(deviceId).Select(p => new
         {
-            p.Id, p.Title, p.Icon, p.Enabled, p.IdleSec, p.Appearance, p.PhotoBg, p.Upright,
+            p.Id, p.Title, p.Icon, p.Enabled, p.IdleSec, p.Appearance, p.PhotoBg, p.Upright, p.HideInTabletop,
             widgets = (p.Widgets ?? []).Select(w => new
             {
                 w.Id, w.Type, w.X, w.Y, w.W, w.H, w.Appearance, w.Upright,
@@ -533,6 +533,10 @@ public sealed class PageConfig
     /// upright, the panel packs the landscape page into columns by itself.
     /// </summary>
     public bool? Upright { get; set; }
+
+    /// <summary>StreamDESK: true leaves the page out in the Fold's L posture (tabletop), for a page that only repeats
+    /// what the lower half (Pult) already shows. Open flat and on the outer screen it is shown as usual.</summary>
+    public bool? HideInTabletop { get; set; }
 
     /// <summary>Create the page from this template (templates.json) when it has no widgets yet.</summary>
     public string? Template { get; set; }

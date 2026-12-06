@@ -1782,6 +1782,13 @@ function renderPageEditor() {
           if (!confirm(t('s.js.deletePageConfirm', { title: p.title }))) return;
           cfg.pages.splice(selPage, 1); selWidget = -1; renderPages(); changed();
         } }, t('s.js.deletePage'))),
+      // StreamDESK: a page that only repeats the Pult can stay out of the Fold's L posture
+      h('div', { class: 'row', style: { gap: '10px', alignItems: 'center', marginTop: '10px' } },
+        h('label', { class: 'check', title: 'Im L-Modus steht unten schon das Pult. Aufgeklappt und auf dem Außendisplay bleibt die Seite da.' }, h('label', { class: 'switch' },
+          h('input', { type: 'checkbox', checked: p.hideInTabletop === true, 'aria-label': 'Im L-Modus ausblenden', onchange: (e) => {
+            if (e.target.checked) p.hideInTabletop = true; else delete p.hideInTabletop;
+            changed();
+          } }), h('span')), 'Im L-Modus ausblenden (Fold halb aufgeklappt)')),
       h('div', { class: 'row', style: { gap: '10px', alignItems: 'center', marginTop: '10px' } },
         h('label', { class: 'check', title: t('s.js.photoBgHint') }, h('label', { class: 'switch' },
           h('input', { type: 'checkbox', checked: pbEnabled, 'aria-label': t('s.js.photoBg'), onchange: (e) => {

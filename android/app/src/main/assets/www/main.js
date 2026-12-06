@@ -1874,6 +1874,9 @@ export function buildLayout() {
   if (tabletop) {
     deck = next.find(isDeckPage) || null;
     if (deck && next.length > 1) next = next.filter((p) => p !== deck);
+    // StreamDESK: pages marked "hide in L posture" (they repeat the Pult below) stay out of the upper half
+    const shown = next.filter((p) => p.hideInTabletop !== true);
+    if (shown.length) next = shown;
   }
   // the outer screen: the strip page first; elsewhere it is left out (unless it is the only page)
   const cover = foldCover();

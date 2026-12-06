@@ -12,7 +12,7 @@ Stand: 29.11.2026 · Gerät: Galaxy Z Fold 5 · Mac mini M4
 |---|---|
 | Verbindung Fold ↔ Mac | läuft per USB und startet mit dem Mac |
 | Sprache | Deutsch |
-| Seiten | Home, Pult (unten im L), Haus (Home Assistant), Leiste (Außendisplay), KI-Kontingente, Sitzungen, System, Prozesse, Kurzbefehle, Musik |
+| Seiten | Home, Pult (unten im L), Haus (Home Assistant), KI-Kontingente, Leitstand, Meeting, System, Prozesse, Kurzbefehle (im L ausgeblendet), Musik, Leiste (nur Außendisplay) |
 | Claude-Freigaben am Fold | an, Bedenkzeit 90 Sekunden |
 | Wetter | Greven |
 | Updates | bewusst aus (siehe README) |
@@ -106,6 +106,11 @@ StreamDESK liest die Nutzung mit dem Token des Terminal-Programms `claude`. Die 
 ```bash
 claude auth login
 ```
+
+### Seiten nur in bestimmten Haltungen
+- **Leiste** erscheint nur auf dem Außendisplay.
+- **Pult** steht im L-Modus unten, aufgeklappt und außen ist es eine normale Seite.
+- **Im L-Modus ausblenden:** Im Editor unter *Seiten* → Seite wählen → Schalter „Im L-Modus ausblenden“. So ist es bei *Kurzbefehle* eingestellt, weil dieselben Tasten im L-Modus schon unten im Pult stehen. Aufgeklappt und auf dem Außendisplay bleibt die Seite da.
 
 ## 6. Home Assistant – was du damit machen kannst
 
