@@ -375,6 +375,7 @@
       "s.cd.plexNone": "Keine Plex-Playlists gefunden. Speichere zuerst Serveradresse und Token.",
       "s.stocks.hint": "Verwende sh, sz oder bj für Festlandchina, hk für Hongkong und us für US-Aktien."
   });
+  fix(I.CATALOG.de, {"Claude shows": "Claude zeigt", "Cards to show": "Angezeigte Karten", "StreamDESK: the latest cards Claude Code put on the panel through the streamdesk MCP server, and its open questions with a button to answer.": "StreamDESK: die neuesten Karten, die Claude Code über den streamdesk-MCP-Server aufs Panel gelegt hat, und seine offenen Fragen mit einem Knopf zum Antworten."});
   fix(I.CATALOG.de, {
       "Favorite games (shown first, in the order you tick them)": "Lieblingsspiele (zuerst angezeigt, in der Reihenfolge, in der du sie ankreuzt)",
       "Let the phone start games (off: the library is only shown)": "Telefon darf Spiele starten (aus: die Bibliothek wird nur angezeigt)",

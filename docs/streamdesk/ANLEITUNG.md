@@ -66,17 +66,46 @@ PhoneBox kennt KI an drei Stellen: **Freigaben** (Erlauben/Ablehnen am Fold), **
 - Das Widget **„Befehl“** führt alle paar Sekunden einen Befehl aus und zeigt das Ergebnis, zum Beispiel ob ein Server erreichbar ist (`curl -s -o /dev/null -w '%{http_code}' https://…`).
 - Das Widget **„GitHub“** zeigt offene Pull Requests und CI-Ergebnisse (braucht ein GitHub-Token).
 
-## 5. Regeln einrichten (Beispiel)
+## 5. Regeln, Leitstand und Claude aufs Fold ✅ eingerichtet
 
-*Regeln › Regel hinzufügen*, dann:
+### Regeln (laufen schon)
+Zu finden im Editor unter *Regeln*. Mit der Priorität legst du fest, was gewinnt, wenn zwei Regeln gleichzeitig zutreffen.
 
-| Name | Wenn | Dann |
-|---|---|---|
-| Claude braucht mich | KI-Sitzung wartet | Seite zeigen: Sitzungen |
-| Musik | Medien spielen, Filter `Spotify` | Seite zeigen: Musik |
-| Abends | Zeit `22:00-07:00` | Seite zeigen: eine ruhige Seite |
+| Regel | Wenn | Dann | Priorität |
+|---|---|---|---|
+| Claude wartet → Leitstand | eine Claude-Sitzung wartet auf dich | Seite „Leitstand“ | 9 |
+| Meeting-App vorne | FaceTime, Zoom, Teams, Webex, Discord, Slack oder Meet im Vordergrund (3 s) | Seite „Meeting“ | 7 |
+| Kamera an | irgendeine App nutzt die Kamera | Seite „Meeting“ | 7 |
+| Mikro in Meeting-App | eine dieser Apps nutzt das Mikro | Seite „Meeting“ | 7 |
+| Arbeit | Claude, VS Code, Terminal oder Xcode 10 s vorne (danach 5 Min. Pause) | Seite „Leitstand“ | 3 |
+| Musik *(aus)* | Medien spielen 20 s | Seite „Musik“ | 2 |
 
-Mit der Priorität legst du fest, was gewinnt, wenn zwei Regeln gleichzeitig zutreffen.
+Das Mikro der Claude-App zählt absichtlich nicht als Meeting, weil die App es oft offen hält.
+
+### Seite „Meeting“
+Tasten für **Mikro an/aus** (schaltet die Eingangslautstärke des Mac zwischen 0 und 80), Stumm, Bildschirm aus und Sperren, dazu Lautstärke, Gesprächsdauer, Uhr, „Auf Sendung“ und der nächste Termin.
+
+### Seite „Leitstand“
+- **Agenten-Leitstand:** jede Claude-Sitzung als Kachel mit Projekt, Name, Zustand (*arbeitet* blau, *wartet auf dich* orange, *fertig* grün, *bereit* grau) und dem, was sie gerade tut („bearbeitet main.js“, „führt aus: dotnet build“). Wartende stehen oben. Ein Tipp auf eine wartende Kachel holt ihre Freigabe nach vorn.
+- **Rahmen-Licht:** Wartet irgendeine Sitzung, leuchtet der Bildschirmrand orange – auf jeder Seite, auch auf dem Außendisplay.
+- **Gong:** Wird eine Sitzung fertig, klingt ein leiser Gong (Option „Ton“ am Widget).
+- **Claude zeigt:** die letzten Karten und offenen Fragen von Claude.
+
+Die Daten kommen aus den Claude-Code-Hooks, die PhoneBox ohnehin eingerichtet hat, und aus `~/.claude/sessions`. Das funktioniert auch mit Sitzungen aus der Claude-App.
+
+### Claude benutzt das Fold (MCP-Server `streamdesk`)
+Der Server ist für alle Projekte angemeldet (`claude mcp add --scope user streamdesk …`, Details in [mcp/README.md](../../mcp/README.md)). Er wirkt in **neuen** Claude-Code-Sitzungen. Sag Claude zum Beispiel:
+- „Zeig mir die Zusammenfassung auf dem Fold.“ → Karte „Claude zeigt“.
+- „Frag mich auf dem Fold, welche Variante ich will.“ → Frage mit großen Knöpfen; dein Tipp geht als Antwort an Claude zurück. „Später“ legt sie beiseite.
+- „Bau mir eine Seite fürs Volleyball-Turnier am Samstag.“ → Claude legt eine Seite `claude-…` an. Andere Seiten fasst es nie an.
+- „Spring auf dem Fold zur Seite Haus.“
+
+### Claude-Nutzung (5-Stunden- und Wochenlimit)
+StreamDESK liest die Nutzung mit dem Token des Terminal-Programms `claude`. Die Claude-App gibt Claude Code ein eigenes Token und frischt dieses nicht auf. Ist die Anzeige leer („Token abgelaufen“), einmal im Terminal anmelden:
+
+```bash
+claude auth login
+```
 
 ## 6. Home Assistant – was du damit machen kannst
 
