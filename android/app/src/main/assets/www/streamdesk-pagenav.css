@@ -1,0 +1,29 @@
+/* StreamDESK: page navigation (widgets/streamdesk-pagenav.js) for the Pult in the L: large arrows with the current
+   page between them, labelled jump buttons below. Big targets on purpose: they are pressed with the Fold standing. */
+
+.w-pagenav { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.pn-bar { display: grid; grid-template-columns: minmax(56px, 1fr) minmax(0, 2.2fr) minmax(56px, 1fr); gap: 6px; flex: 0 0 auto; min-height: 56px; }
+.w-pagenav.pn-arrows-only .pn-bar { flex: 1; }
+.pn-arrow, .pn-jump {
+  border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pn-arrow { font-size: 44px; font-weight: 600; line-height: 1; display: grid; place-items: center; padding-bottom: 4px; }
+.pn-arrow:active, .pn-jump:active { transform: scale(.96); background: color-mix(in srgb, var(--accent, #2dd4bf) 22%, var(--card)); }
+.pn-arrow:disabled { opacity: .3; }
+.pn-now { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; padding: 0 8px; border-radius: 16px;
+  background: rgba(255, 255, 255, .04); }
+.pn-icon { font-size: 26px; line-height: 1; }
+.pn-icon:empty { display: none; }
+.pn-text { display: flex; flex-direction: column; min-width: 0; }
+.pn-name { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-pos { font-size: 12px; color: var(--muted, #94a3b8); font-variant-numeric: tabular-nums; }
+.pn-list { flex: 1; min-height: 0; display: grid; gap: 5px; grid-auto-rows: minmax(0, 1fr); }
+.pn-jump { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 0; padding: 4px 8px;
+  font-size: 13px; font-weight: 600; container-type: inline-size; }
+.pn-jump.on { border-color: color-mix(in srgb, var(--accent, #2dd4bf) 75%, transparent); background: color-mix(in srgb, var(--accent, #2dd4bf) 20%, transparent); }
+.pn-ji { font-size: 15px; line-height: 1; display: inline-flex; }
+.pn-ji .ico { width: 16px; height: 16px; }
+.pn-jt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a narrow button keeps its icon only (when it has one) */
+@container (max-width: 60px) { .pn-ji + .pn-jt { display: none; } }

@@ -23,6 +23,7 @@ import './widgets/leitstand.js'; // StreamDESK
 import './widgets/glucose.js'; // StreamDESK
 import './widgets/family.js'; // StreamDESK
 import './widgets/minecraft.js'; // StreamDESK
+import './widgets/streamdesk-pagenav.js'; // StreamDESK
 import './streamdesk-ask.js'; // StreamDESK
 import './widgets/streamdesk-radar.js'; // StreamDESK
 
@@ -1815,7 +1816,7 @@ export const WIDGET_ICONS = { camera: '📹', dictate: '🎙️', spectrum: '�
   github: '🐙', processes: '⚙️', shortcuts: '🎛️', button: '🔘', worldclock: '🌍', calendar: '📅', pomodoro: '🍅', focushistory: '📈', countdown: '⏳', note: '📝', command: '💻',
   push: '📡', mqtt: '🛰️', inbox: '📬', label: '🔤', analog: '🕰️', progress: '📆', stopwatch: '⏱️', timer: '⏲️', counter: '🔢', breathe: '🫁', quote: '💬',
   checklist: '✅', battery: '🔋', topprocs: '🔥', quotaring: '🎯', volume: '🔊', sun: '🌅', air: '🍃', hackernews: '📰', hadash: '🏡', feeds: '🗞️', photos: '🖼️', exchange: '💱', crypto: '🪙', image: '🖼️', pcswitch: '🖥️', pagebuttons: '🧭', 'plex-queue': '🎛️', 'plex-playlists': '🎶',
-  'desk-radar': '🧭', glucose: '🩸', family: '👨‍👩‍👧', schultag: '🏫', minecraft: '⛏️' }; // StreamDESK
+  'desk-radar': '🧭', glucose: '🩸', family: '👨‍👩‍👧', schultag: '🏫', minecraft: '⛏️', 'minecraft-mini': '⛏️', pagenav: '↔️' }; // StreamDESK
 
 // ================================================================= pages
 export const pager = $('pager');

@@ -18,7 +18,7 @@ namespace PhoneBox.Agent;
 /// </summary>
 public sealed partial class StreamDeskMinecraft(ConfigStore config, ILogger<StreamDeskMinecraft> log) : BackgroundService
 {
-    public static readonly string[] WidgetTypes = ["minecraft"];
+    public static readonly string[] WidgetTypes = ["minecraft", "minecraft-mini"];
     private static readonly TimeSpan Every = TimeSpan.FromSeconds(20);
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
 

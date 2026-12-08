@@ -130,6 +130,7 @@ Zeigt, ob dein Minecraft-Server läuft und wer gerade spielt: für jeden Spieler
 - **Woher:** Den Status gibt jeder Minecraft-Server ohne Passwort heraus. Wer in welcher Welt ist, liest StreamDESK aus der squaremap-Karte (`http://192.168.178.10:8080`), die nur im Heimnetz erreichbar ist. StreamDESK fragt alle 20 Sekunden, aber nur, solange die Kachel auf einer aktiven Seite liegt.
 - **Mit RCON (optional):** zusätzlich TPS (wie flüssig der Server läuft), ms pro Tick und Tag oder Nacht in der Welt. Dafür muss der RCON-Port 25575 im Heimnetz erreichbar sein. Beim CraftAttack-Server ist er bewusst nicht veröffentlicht. Das RCON-Passwort trägst du im Editor unter *Allgemein › Daten & Dienste › Minecraft* ein; es bleibt auf dem Mac.
 - Spielzeit und Kurve merkt sich der Agent im Speicher. Nach einem Neustart des Agenten fangen sie neu an.
+- **Kleine Kachel:** „Minecraft-Server (klein)“ zeigt nur Punkt, Spielerzahl, Tageszeit und Namen. Sie passt ab 2 × 1 Feldern, zum Beispiel auf Home oder die Leiste.
 
 ### Seite „Projekte“ (DESK-Radar)
 Alle Git-Repos in `~/Programmierung` und deine Web-Apps auf dem Server auf einen Blick, mit Ausnahmen zuerst. Oben steht, wie viele Sites erreichbar sind, wie viele Projekte offene Änderungen haben und was nicht gepusht ist. Darunter stehen nur die Projekte mit Handlungsbedarf; alle anderen zählen als „sauber“. Ein Tipp auf ein Projekt klappt Details auf.
@@ -139,6 +140,7 @@ Alle Git-Repos in `~/Programmierung` und deine Web-Apps auf dem Server auf einen
 ### Seiten nur in bestimmten Haltungen
 - **Leiste** erscheint nur auf dem Außendisplay.
 - **Pult** steht im L-Modus unten, aufgeklappt und außen ist es eine normale Seite.
+- **Blättern im L-Modus:** Rechts unten im Pult sitzt die *Seiten-Navigation*. Die großen Pfeile blättern die obere Hälfte vor und zurück, die Mitte zeigt die aktuelle Seite. Darunter springt je ein beschrifteter Knopf direkt auf eine Seite. Welche Seiten dort stehen, hakst du im Widget unter „Seiten“ an; ohne Haken stehen alle da. Dafür ist der Timer vom Pult gewichen. Er steht weiter im Katalog.
 - **Im L-Modus ausblenden:** Im Editor unter *Seiten* → Seite wählen → Schalter „Im L-Modus ausblenden“. So ist es bei *Kurzbefehle* eingestellt, weil dieselben Tasten im L-Modus schon unten im Pult stehen. Aufgeklappt und auf dem Außendisplay bleibt die Seite da.
 
 ## 6. Home Assistant – was du damit machen kannst

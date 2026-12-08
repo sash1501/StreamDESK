@@ -1185,6 +1185,7 @@ nav a.sd-open::before { color: var(--accent); }
 <script src="../panel/streamdesk-glucose-de.js"></script>
 <script src="../panel/streamdesk-family-de.js"></script>
 <script src="../panel/streamdesk-minecraft-de.js"></script>
+<script src="../panel/streamdesk-pagenav-de.js"></script>
 <script src="../panel/streamdesk-radar-de.js"></script>
 <script src="../panel/appearance.js"></script>
 <script>
@@ -4971,7 +4972,7 @@ const SD_USES = {
   's.console.title': (u) => u(/^app-console$/),
   's.ha.title': (u) => u(/^(ha|hadash)$/) || !!cfg.homeAssistant?.url,
   familyCard: (u) => u(/^(family|schultag)$/) || !!cfg.familyDesk?.url,
-  minecraftCard: (u) => u(/^minecraft$/) || !!cfg.minecraft?.host,
+  minecraftCard: (u) => u(/^minecraft(-mini)?$/) || !!cfg.minecraft?.host,
   's.cursor.title': () => !!(cfg.cursor?.sessions || cfg.cursor?.phoneApprovals),
   's.pi.title': () => !!cfg.pi?.sessions,
   's.antigravity.title': () => !!cfg.antigravity?.sessions,

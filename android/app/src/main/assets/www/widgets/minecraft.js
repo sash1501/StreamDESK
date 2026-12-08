@@ -11,6 +11,7 @@ import { W } from '../registry.js';
 const POLL_MS = 20_000;
 const DIM = { overworld: 'Oberwelt', nether: 'Nether', end: 'End' };
 const SEEN_KEY = 'sd.mc.seenEvent';
+const MC_TYPES = new Set(['minecraft', 'minecraft-mini']);
 
 let M = null, loadedAt = 0, loading = null;
 async function load() {
@@ -31,11 +32,11 @@ function widgetOptions() {
   for (const p of cfg.pages || []) {
     if (p.enabled === false) continue;
     for (const w of p.widgets || []) {
-      if (w.type === 'minecraft') out.push(w.options || {});
+      if (MC_TYPES.has(w.type)) out.push(w.options || {});
       else if (w.type === 'stack') {
         let kids = w.options?.widgets;
         if (typeof kids === 'string') { try { kids = JSON.parse(kids); } catch (_) { kids = []; } }
-        for (const c of Array.isArray(kids) ? kids : []) if (c && c.type === 'minecraft' && c.enabled !== false) out.push(c.options || {});
+        for (const c of Array.isArray(kids) ? kids : []) if (c && MC_TYPES.has(c.type) && c.enabled !== false) out.push(c.options || {});
       }
     }
   }
@@ -157,12 +158,49 @@ W.minecraft = {
   },
 };
 
+// ---------------------------------------------------------------- the small tile: status, count and names
+W['minecraft-mini'] = {
+  needs: ['tick'],
+  create(box, { o }) {
+    const title = h('span', 'mcm-title');
+    const dot = h('i', 'mc-dot');
+    const big = h('div', 'mcm-big');
+    const who = h('div', 'mcm-who');
+    const msg = h('div', 'mc-msg');
+    box.append(h('div', 'mcm-head', dot, title), big, who, msg);
+    let sig = '';
+    const render = () => {
+      const r = M;
+      const problem = !r ? tp('Loading…') : !r.configured ? tp(r.error || 'No data yet') : null;
+      msg.hidden = !problem; msg.textContent = problem || '';
+      big.hidden = who.hidden = !!problem;
+      title.textContent = String(o.title || '').trim() || 'Minecraft';
+      if (problem) { sig = ''; return; }
+      const key = JSON.stringify([r.online, r.players, r.max, r.list?.map((p) => p.name), r.rcon?.daytime != null && phase(r.rcon.daytime)?.icon, r.error, Math.floor(Date.now() / 60_000)]);
+      if (key === sig) return;
+      sig = key;
+      box.dataset.state = r.online ? (r.players > 0 ? 'play' : 'on') : 'off';
+      const ph = phase(r.rcon?.daytime);
+      big.replaceChildren(h('b', null, String(r.online ? r.players : 0)), h('span', null, `/${r.max || '–'}`), ph ? h('em', null, ph.icon) : '');
+      const names = r.online ? (r.list || []).map((p) => p.name) : [];
+      if (names.length) who.textContent = names.join(' · ');
+      else if (!r.online) who.textContent = tp(r.error || 'offline');
+      else {
+        const last = [...(r.events || [])].reverse().find((e) => e.kind === 'leave');
+        who.textContent = last ? `zuletzt ${last.name}, ${hhmm(last.at)}` : 'niemand online';
+      }
+      who.classList.toggle('mcm-quiet', !names.length);
+    };
+    return { update: () => { load().then(render); render(); } };
+  },
+};
+
 // ---------------------------------------------------------------- joins (toast) and the late-evening badge (whole panel)
 let seen = +(localStorage.getItem(SEEN_KEY) || 0), primed = false, badge = null;
 
 function currentPageHasWidget() {
   const p = pages[curPage];
-  return !!p && (p.widgets || []).some((w) => w.type === 'minecraft');
+  return !!p && (p.widgets || []).some((w) => MC_TYPES.has(w.type));
 }
 
 function watch() {

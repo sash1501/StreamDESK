@@ -52,3 +52,20 @@
 }
 .mc-badge[hidden] { display: none; }
 body.night .mc-badge { opacity: .45; }
+
+/* the small tile (minecraft-mini): dot and name, the count large, the names below */
+.w-minecraft-mini { --mc-c: #22c55e; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 0; }
+.w-minecraft-mini[data-state="on"] { --mc-c: #94a3b8; }
+.w-minecraft-mini[data-state="off"] { --mc-c: #f87171; }
+.w-minecraft-mini[data-state="off"] .mc-dot { background: #f87171; box-shadow: none; }
+.mcm-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.mcm-title { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mcm-big { display: flex; align-items: baseline; gap: 2px; line-height: 1; color: var(--mc-c); white-space: nowrap; }
+.mcm-big b { font-size: clamp(22px, 38cqh, 72px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mcm-big span { font-size: clamp(13px, 18cqh, 34px); font-weight: 600; opacity: .7; }
+.mcm-big em { font-style: normal; font-size: clamp(14px, 20cqh, 34px); margin-inline-start: auto; }
+.mcm-who { font-size: clamp(12px, 13cqh, 18px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mcm-who.mcm-quiet { font-weight: 400; color: var(--muted, #94a3b8); }
+.mcm-big[hidden], .mcm-who[hidden] { display: none; }
+/* one row high: the count alone */
+@container (max-height: 80px) { .mcm-head, .mcm-who { display: none; } }
