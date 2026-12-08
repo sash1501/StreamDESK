@@ -124,6 +124,13 @@ Links steht dein **Schultag**: die Stunde jetzt mit Countdown bis zum Klingeln u
 - StreamDESK fragt höchstens einmal pro Minute den Nur-Lese-Zugang `/api/panel` mit eigenem Token (`PANEL_TOKEN`). Es sieht nur die Familienansicht: keine privaten Countdowns, keine Wunschlisten, kein Geld.
 - **Einrichten:** Token in FamilyDESK setzen (Server-`.env`) und denselben Wert im Editor unter *Allgemein › Daten & Dienste › FamilyDESK* eintragen, dann *Testen*.
 
+### Seite „Minecraft“ (CraftAttack-Server)
+Zeigt, ob dein Minecraft-Server läuft und wer gerade spielt: für jeden Spieler die Welt (Oberwelt, Nether, End), seit wann er online ist und wie lange er heute schon gespielt hat. Ist niemand da, steht dort, wer zuletzt gespielt hat und wie lange heute. Unten zeigt eine Kurve die Spielerzahl der letzten Stunden.
+- **Leise:** Kommt jemand dazu, erscheint kurz „Ella ist jetzt online“, ohne Ton und ohne Vibration. Ab 21 Uhr zeigt ein Abzeichen unten links auf jeder anderen Seite, wer noch spielt. Die Uhrzeit stellst du im Widget ein, 0 schaltet das Abzeichen aus.
+- **Woher:** Den Status gibt jeder Minecraft-Server ohne Passwort heraus. Wer in welcher Welt ist, liest StreamDESK aus der squaremap-Karte (`http://192.168.178.10:8080`), die nur im Heimnetz erreichbar ist. StreamDESK fragt alle 20 Sekunden, aber nur, solange die Kachel auf einer aktiven Seite liegt.
+- **Mit RCON (optional):** zusätzlich TPS (wie flüssig der Server läuft), ms pro Tick und Tag oder Nacht in der Welt. Dafür muss der RCON-Port 25575 im Heimnetz erreichbar sein. Beim CraftAttack-Server ist er bewusst nicht veröffentlicht. Das RCON-Passwort trägst du im Editor unter *Allgemein › Daten & Dienste › Minecraft* ein; es bleibt auf dem Mac.
+- Spielzeit und Kurve merkt sich der Agent im Speicher. Nach einem Neustart des Agenten fangen sie neu an.
+
 ### Seite „Projekte“ (DESK-Radar)
 Alle Git-Repos in `~/Programmierung` und deine Web-Apps auf dem Server auf einen Blick, mit Ausnahmen zuerst. Oben steht, wie viele Sites erreichbar sind, wie viele Projekte offene Änderungen haben und was nicht gepusht ist. Darunter stehen nur die Projekte mit Handlungsbedarf; alle anderen zählen als „sauber“. Ein Tipp auf ein Projekt klappt Details auf.
 - Geprüft wird alle 3 Minuten, aber nur lokal und ohne `git fetch`. Die Sites werden alle 5 Minuten geprüft.

@@ -735,6 +735,21 @@ nav a.sd-open::before { color: var(--accent); }
         <div class="row"><button class="btn sm" id="familyTest">Testen</button><span class="hint" id="familyState"></span></div>
       </div>
 
+      <div class="card" id="minecraftCard">
+        <h3>Minecraft</h3>
+        <p class="hint" style="margin:0 0 12px">Für die Kachel <b>Minecraft-Server</b>. Ohne Passwort zeigt sie, ob der Server läuft und wer spielt.
+          Mit der Adresse einer <b>squaremap</b>-Karte auch, wer in welcher Welt ist (Oberwelt, Nether, End). Mit <b>RCON</b> zusätzlich TPS und Tageszeit;
+          das Passwort bleibt auf diesem Computer, das Telefon sieht nur die Werte. StreamDESK fragt nur, solange die Kachel auf einer aktiven Seite liegt.</p>
+        <div class="grid2">
+          <div class="field"><label>Serveradresse</label><input type="text" data-bind="minecraft.host" placeholder="192.168.178.10" spellcheck="false"></div>
+          <div class="field"><label>Port</label><input type="number" data-bind="minecraft.port" data-type="int" min="1" max="65535" placeholder="25565"></div>
+          <div class="field"><label>squaremap-Karte (optional)</label><input type="text" data-bind="minecraft.mapUrl" placeholder="http://192.168.178.10:8080" spellcheck="false"></div>
+          <div class="field"><label>RCON-Port</label><input type="number" data-bind="minecraft.rconPort" data-type="int" min="1" max="65535" placeholder="25575"></div>
+          <div class="field"><label>RCON-Passwort (optional)</label><input type="password" data-bind="minecraft.rconPassword" autocomplete="off"></div>
+        </div>
+        <div class="row"><button class="btn sm" id="minecraftTest">Testen</button><span class="hint" id="minecraftState"></span></div>
+      </div>
+
       <div class="card" id="mqttCard">
         <h3>MQTT</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="mqtt.enabled" aria-labelledby="mqttEnabledLabel"><span></span></label> <span id="mqttEnabledLabel" data-i18n="s.mqtt.enable">Connect to an MQTT broker</span></div>
@@ -1169,6 +1184,7 @@ nav a.sd-open::before { color: var(--accent); }
 <script src="../panel/streamdesk-leitstand-de.js"></script>
 <script src="../panel/streamdesk-glucose-de.js"></script>
 <script src="../panel/streamdesk-family-de.js"></script>
+<script src="../panel/streamdesk-minecraft-de.js"></script>
 <script src="../panel/streamdesk-radar-de.js"></script>
 <script src="../panel/appearance.js"></script>
 <script>
@@ -3057,6 +3073,21 @@ $('familyTest').onclick = async () => {
     $('familyState').textContent = m ? `Verbunden – ${m[1]} Personen im Familientag` : (de[r.result] || r.result);
   } catch (_) { $('familyState').textContent = 'Konnte nicht prüfen'; }
 };
+// StreamDESK: Minecraft › Test (the agent asks the server with what is on the page)
+$('minecraftTest').onclick = async () => {
+  $('minecraftState').textContent = 'prüfe…';
+  try {
+    const r = await (await fetch('/api/minecraft/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg.minecraft || {}) })).json();
+    const de = { 'Enter the address': 'Serveradresse eingeben', 'The server did not answer': 'Server antwortet nicht', 'The server is not running': 'Server läuft nicht',
+      'Unknown server address': 'Unbekannte Serveradresse', 'The server cannot be reached': 'Server nicht erreichbar', 'The server sent no usable answer': 'Keine brauchbare Antwort vom Server',
+      'map OK': 'Karte OK', 'map not reachable': 'Karte nicht erreichbar', 'RCON refused the password': 'RCON lehnt das Passwort ab', 'RCON did not answer': 'RCON antwortet nicht',
+      'RCON is not reachable on this port': 'RCON ist auf diesem Port nicht erreichbar', 'RCON cannot be reached': 'RCON nicht erreichbar', 'RCON sent no usable answer': 'Keine brauchbare RCON-Antwort' };
+    let t = r.result || '';
+    const m = /^OK \((\d+)\/(\d+), ([^)]*)\)(.*)$/.exec(t);
+    if (m) t = `Verbunden – ${m[3]}, ${m[1]} von ${m[2]} Spielern online` + m[4].split(', ').filter(Boolean).map((x) => ', ' + (de[x] || x.replace(/^RCON OK/, 'RCON OK'))).join('');
+    $('minecraftState').textContent = de[t] || t;
+  } catch (_) { $('minecraftState').textContent = 'Konnte nicht prüfen'; }
+};
 // MQTT: the password is write-only. The page never gets it back, only "passwordSet"; typing one replaces it, and a save
 // without one keeps the stored one. "Remove" sends an empty one.
 function renderMqtt() {
@@ -3505,7 +3536,7 @@ const RULE_PRESETS = [
 let activeRules = [];
 
 function renderRules() {
-  cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.familyDesk ??= {}; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
+  cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.familyDesk ??= {}; cfg.minecraft ??= { port: 25565, rconPort: 25575 }; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
   $('rulePresets').replaceChildren(...RULE_PRESETS.map(([label, make]) => h('button', { class: 'btn', onclick: () => {
     cfg.rules.push({ id: '', enabled: true, ...make() });
     renderRules(); changed();
@@ -4925,7 +4956,7 @@ const SD_GROUPS = [
   { id: 'look', de: 'Darstellung', en: 'Look & display', cards: ['appearanceSettings', 's.display.title', 's.pageSwitch.title', 's.night.title', 's.oled.title', 's.kiosk.title'] },
   { id: 'phone', de: 'Telefon & Verbindung', en: 'Phone & connection', cards: ['s.conn.title', 's.phones.title', 's.wifi.title', 's.battery.title', 'phoneMicCard', 'bridgeCard', 's.updates.title'] },
   { id: 'ai', de: 'KI & Claude', en: 'AI & coding agents', cards: ['s.approvals.title', 's.quotas.title', 's.cursor.title', 's.pi.title', 's.antigravity.title'] },
-  { id: 'data', de: 'Daten & Dienste', en: 'Data & services', cards: ['s.weather.title', 's.calendars.title', 's.ha.title', 'familyCard', 's.ping.title', 's.stocks.title', 's.photos.title', 's.feeds.title', 's.camera.title'] },
+  { id: 'data', de: 'Daten & Dienste', en: 'Data & services', cards: ['s.weather.title', 's.calendars.title', 's.ha.title', 'familyCard', 'minecraftCard', 's.ping.title', 's.stocks.title', 's.photos.title', 's.feeds.title', 's.camera.title'] },
   { id: 'apps', de: 'Medien & Apps', en: 'Media & apps', cards: ['controlSettings', 's.console.title', 's.discord.title', 's.obs.title', 's.steam.title'] },
 ];
 // is the integration in use? (a widget on a page, or its own switch); unknown cards always stay open
@@ -4940,6 +4971,7 @@ const SD_USES = {
   's.console.title': (u) => u(/^app-console$/),
   's.ha.title': (u) => u(/^(ha|hadash)$/) || !!cfg.homeAssistant?.url,
   familyCard: (u) => u(/^(family|schultag)$/) || !!cfg.familyDesk?.url,
+  minecraftCard: (u) => u(/^minecraft$/) || !!cfg.minecraft?.host,
   's.cursor.title': () => !!(cfg.cursor?.sessions || cfg.cursor?.phoneApprovals),
   's.pi.title': () => !!cfg.pi?.sessions,
   's.antigravity.title': () => !!cfg.antigravity?.sessions,

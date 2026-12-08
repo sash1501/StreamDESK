@@ -70,6 +70,7 @@ public sealed class AgentConfig
     public HomeAssistantConfig HomeAssistant { get; set; } = new();
     /// <summary>StreamDESK: FamilyDESK's read-only panel endpoint (/api/panel) and its token (the token never goes to the phone).</summary>
     public FamilyDeskConfig FamilyDesk { get; set; } = new();
+    public MinecraftConfig Minecraft { get; set; } = new();
     /// <summary>OBS Studio's WebSocket server (obs-websocket 5).</summary>
     public ObsConfig Obs { get; set; } = new();
     /// <summary>Discord desktop app (local IPC): the developer application's client id and secret (the secret never goes to the phone).</summary>
@@ -721,6 +722,19 @@ public sealed class FamilyDeskConfig
     public string? Token { get; set; }
 }
 
+/// <summary>StreamDESK: a Minecraft Java server for the "minecraft" widget (StreamDeskMinecraft).</summary>
+public sealed class MinecraftConfig
+{
+    /// <summary>The server's address (name or IP), without the port.</summary>
+    public string? Host { get; set; }
+    public int Port { get; set; } = 25565;
+    /// <summary>Optional: a squaremap web map (StreamDESK reads {MapUrl}/tiles/players.json: who is in which dimension).</summary>
+    public string? MapUrl { get; set; }
+    public int RconPort { get; set; } = 25575;
+    /// <summary>Optional: RCON for the full player list, TPS and the time of day. Stays on this computer.</summary>
+    public string? RconPassword { get; set; }
+}
+
 public sealed class HomeAssistantConfig
 {
     public string? Url { get; set; }
@@ -1152,6 +1166,12 @@ public sealed partial class ConfigStore(string path)
         c.FamilyDesk ??= new();
         c.FamilyDesk.Url = string.IsNullOrWhiteSpace(c.FamilyDesk.Url) ? null : c.FamilyDesk.Url.Trim().TrimEnd('/');
         c.FamilyDesk.Token = string.IsNullOrWhiteSpace(c.FamilyDesk.Token) ? null : c.FamilyDesk.Token.Trim();
+        c.Minecraft ??= new();
+        c.Minecraft.Host = string.IsNullOrWhiteSpace(c.Minecraft.Host) ? null : c.Minecraft.Host.Trim();
+        if (c.Minecraft.Port is < 1 or > 65535) c.Minecraft.Port = 25565;
+        if (c.Minecraft.RconPort is < 1 or > 65535) c.Minecraft.RconPort = 25575;
+        c.Minecraft.MapUrl = string.IsNullOrWhiteSpace(c.Minecraft.MapUrl) ? null : c.Minecraft.MapUrl.Trim().TrimEnd('/');
+        c.Minecraft.RconPassword = string.IsNullOrEmpty(c.Minecraft.RconPassword) ? null : c.Minecraft.RconPassword;
         c.Console ??= new();
         c.Console.Profiles = (c.Console.Profiles ?? []).Where(p => p is not null).Take(200).ToList(); // more than 30 is refused on save
         var consoleIds = new HashSet<string>();
