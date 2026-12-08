@@ -723,6 +723,18 @@ nav a.sd-open::before { color: var(--accent); }
         <div class="row"><button class="btn sm" id="haTest" data-i18n="s.test">Test</button><span class="hint" id="haState"></span></div>
       </div>
 
+      <div class="card" id="familyCard">
+        <h3>FamilyDESK</h3>
+        <p class="hint" style="margin:0 0 12px">Für die Kacheln <b>Familie</b> und <b>Schultag</b>: wer wann Schluss hat, dein Stundenplan, Einkaufsliste,
+          Countdowns und Ferien. StreamDESK fragt FamilyDESK höchstens einmal pro Minute über den Nur-Lese-Zugang <code>/api/panel</code>.
+          Das Token legst du in FamilyDESK als <code>PANEL_TOKEN</code> fest; es bleibt auf diesem Computer, das Telefon sieht nur die Daten.</p>
+        <div class="grid2">
+          <div class="field"><label>Adresse</label><input type="text" data-bind="familyDesk.url" placeholder="https://family.example.org" spellcheck="false"></div>
+          <div class="field"><label>Panel-Token</label><input type="password" data-bind="familyDesk.token" autocomplete="off"></div>
+        </div>
+        <div class="row"><button class="btn sm" id="familyTest">Testen</button><span class="hint" id="familyState"></span></div>
+      </div>
+
       <div class="card" id="mqttCard">
         <h3>MQTT</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="mqtt.enabled" aria-labelledby="mqttEnabledLabel"><span></span></label> <span id="mqttEnabledLabel" data-i18n="s.mqtt.enable">Connect to an MQTT broker</span></div>
@@ -1156,6 +1168,7 @@ nav a.sd-open::before { color: var(--accent); }
 <script src="../panel/streamdesk-de.js"></script>
 <script src="../panel/streamdesk-leitstand-de.js"></script>
 <script src="../panel/streamdesk-glucose-de.js"></script>
+<script src="../panel/streamdesk-family-de.js"></script>
 <script src="../panel/streamdesk-radar-de.js"></script>
 <script src="../panel/appearance.js"></script>
 <script>
@@ -3032,6 +3045,18 @@ $('haTest').onclick = async () => {
     $('haState').textContent = r.result;
   } catch (_) { $('haState').textContent = 'Could not check'; }
 };
+// StreamDESK: FamilyDESK › Test (the agent asks /api/panel with the address and token on the page)
+$('familyTest').onclick = async () => {
+  $('familyState').textContent = 'prüfe…';
+  try {
+    const r = await (await fetch('/api/family/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg.familyDesk || {}) })).json();
+    const de = { 'Enter the address (https://…)': 'Adresse eingeben (https://…)', 'Enter the token': 'Token eingeben', 'FamilyDESK did not answer': 'FamilyDESK antwortet nicht',
+      'FamilyDESK refused the token': 'FamilyDESK lehnt das Token ab', 'FamilyDESK has no panel token set up yet': 'In FamilyDESK ist noch kein PANEL_TOKEN eingerichtet',
+      'FamilyDESK has no panel endpoint yet': 'FamilyDESK hat den Panel-Zugang noch nicht (neue Version nötig)', 'FamilyDESK sent no usable answer': 'FamilyDESK schickt keine brauchbare Antwort' };
+    const m = /^OK \((\d+)\)$/.exec(r.result || '');
+    $('familyState').textContent = m ? `Verbunden – ${m[1]} Personen im Familientag` : (de[r.result] || r.result);
+  } catch (_) { $('familyState').textContent = 'Konnte nicht prüfen'; }
+};
 // MQTT: the password is write-only. The page never gets it back, only "passwordSet"; typing one replaces it, and a save
 // without one keeps the stored one. "Remove" sends an empty one.
 function renderMqtt() {
@@ -3480,7 +3505,7 @@ const RULE_PRESETS = [
 let activeRules = [];
 
 function renderRules() {
-  cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
+  cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.familyDesk ??= {}; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
   $('rulePresets').replaceChildren(...RULE_PRESETS.map(([label, make]) => h('button', { class: 'btn', onclick: () => {
     cfg.rules.push({ id: '', enabled: true, ...make() });
     renderRules(); changed();
@@ -4900,7 +4925,7 @@ const SD_GROUPS = [
   { id: 'look', de: 'Darstellung', en: 'Look & display', cards: ['appearanceSettings', 's.display.title', 's.pageSwitch.title', 's.night.title', 's.oled.title', 's.kiosk.title'] },
   { id: 'phone', de: 'Telefon & Verbindung', en: 'Phone & connection', cards: ['s.conn.title', 's.phones.title', 's.wifi.title', 's.battery.title', 'phoneMicCard', 'bridgeCard', 's.updates.title'] },
   { id: 'ai', de: 'KI & Claude', en: 'AI & coding agents', cards: ['s.approvals.title', 's.quotas.title', 's.cursor.title', 's.pi.title', 's.antigravity.title'] },
-  { id: 'data', de: 'Daten & Dienste', en: 'Data & services', cards: ['s.weather.title', 's.calendars.title', 's.ha.title', 's.ping.title', 's.stocks.title', 's.photos.title', 's.feeds.title', 's.camera.title'] },
+  { id: 'data', de: 'Daten & Dienste', en: 'Data & services', cards: ['s.weather.title', 's.calendars.title', 's.ha.title', 'familyCard', 's.ping.title', 's.stocks.title', 's.photos.title', 's.feeds.title', 's.camera.title'] },
   { id: 'apps', de: 'Medien & Apps', en: 'Media & apps', cards: ['controlSettings', 's.console.title', 's.discord.title', 's.obs.title', 's.steam.title'] },
 ];
 // is the integration in use? (a widget on a page, or its own switch); unknown cards always stay open
@@ -4914,6 +4939,7 @@ const SD_USES = {
   's.feeds.title': (u) => u(/^(feeds|hackernews)$/),
   's.console.title': (u) => u(/^app-console$/),
   's.ha.title': (u) => u(/^(ha|hadash)$/) || !!cfg.homeAssistant?.url,
+  familyCard: (u) => u(/^(family|schultag)$/) || !!cfg.familyDesk?.url,
   's.cursor.title': () => !!(cfg.cursor?.sessions || cfg.cursor?.phoneApprovals),
   's.pi.title': () => !!cfg.pi?.sessions,
   's.antigravity.title': () => !!cfg.antigravity?.sessions,

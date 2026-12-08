@@ -68,6 +68,8 @@ public sealed class AgentConfig
     public CameraConfig Cameras { get; set; } = new();
     /// <summary>Home Assistant address and long-lived access token (the token never goes to the phone).</summary>
     public HomeAssistantConfig HomeAssistant { get; set; } = new();
+    /// <summary>StreamDESK: FamilyDESK's read-only panel endpoint (/api/panel) and its token (the token never goes to the phone).</summary>
+    public FamilyDeskConfig FamilyDesk { get; set; } = new();
     /// <summary>OBS Studio's WebSocket server (obs-websocket 5).</summary>
     public ObsConfig Obs { get; set; } = new();
     /// <summary>Discord desktop app (local IPC): the developer application's client id and secret (the secret never goes to the phone).</summary>
@@ -712,6 +714,13 @@ public sealed class SteamConfig
     public string? ApiKey { get; set; }
 }
 
+public sealed class FamilyDeskConfig
+{
+    /// <summary>The FamilyDESK address, e.g. https://family.example.org (StreamDESK asks {Url}/api/panel).</summary>
+    public string? Url { get; set; }
+    public string? Token { get; set; }
+}
+
 public sealed class HomeAssistantConfig
 {
     public string? Url { get; set; }
@@ -1140,6 +1149,9 @@ public sealed partial class ConfigStore(string path)
         c.HomeAssistant ??= new();
         c.HomeAssistant.Url = string.IsNullOrWhiteSpace(c.HomeAssistant.Url) ? null : c.HomeAssistant.Url.Trim().TrimEnd('/');
         c.HomeAssistant.Token = string.IsNullOrWhiteSpace(c.HomeAssistant.Token) ? null : c.HomeAssistant.Token.Trim();
+        c.FamilyDesk ??= new();
+        c.FamilyDesk.Url = string.IsNullOrWhiteSpace(c.FamilyDesk.Url) ? null : c.FamilyDesk.Url.Trim().TrimEnd('/');
+        c.FamilyDesk.Token = string.IsNullOrWhiteSpace(c.FamilyDesk.Token) ? null : c.FamilyDesk.Token.Trim();
         c.Console ??= new();
         c.Console.Profiles = (c.Console.Profiles ?? []).Where(p => p is not null).Take(200).ToList(); // more than 30 is refused on save
         var consoleIds = new HashSet<string>();

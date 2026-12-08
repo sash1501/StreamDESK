@@ -166,7 +166,9 @@ public static class Lan
         // StreamDESK: the phone shows Claude's cards and answers its questions (StreamDeskAsk)
         || StreamDeskAsk.PhonePath(path)
         // StreamDESK: the glucose widget's value and curve (StreamDeskGlucose)
-        || StreamDeskGlucose.PhonePath(path);
+        || StreamDeskGlucose.PhonePath(path)
+        // StreamDESK: FamilyDESK's family-wide view for the family and school-day widgets (StreamDeskFamily)
+        || StreamDeskFamily.PhonePath(path);
 
     /// <summary>
     /// The one Wi-Fi path that needs no key: a phone pairing without USB trades a one-time code for it (see

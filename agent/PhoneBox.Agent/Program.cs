@@ -120,6 +120,7 @@ builder.Services.AddSingleton<CommandRunner>();
 builder.Services.AddSingleton<ApprovalStore>();
 builder.Services.AddSingleton<HomeAssistant>();
 builder.Services.AddSingleton<StreamDeskGlucose>(); // StreamDESK: CGM value from Home Assistant
+builder.Services.AddSingleton<StreamDeskFamily>(); // StreamDESK: FamilyDESK's panel endpoint
 builder.Services.AddSingleton<AppConsole>();
 builder.Services.AddSingleton<Dictation>();
 builder.Services.AddSingleton<SpectrumAnalyzer>();
@@ -1362,6 +1363,7 @@ StreamDeskLeitstand.Map(app);
 StreamDeskRadar.Map(app); // StreamDESK: DESK-Radar (Git repositories and sites)
 StreamDeskAsk.Map(app);
 StreamDeskGlucose.Map(app);
+StreamDeskFamily.Map(app);
 
 app.Lifetime.ApplicationStarted.Register(() =>
     app.Logger.LogInformation("PhoneBox agent {Version} ready on http://127.0.0.1:{Port}, phone USB port {UsbPort} (config: {Path})",

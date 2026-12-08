@@ -118,6 +118,12 @@ Auf der Seite „Home“ steht der aktuelle Wert groß, mit Trendpfeil, Verände
 
 **Einmal einrichten (machst du selbst):** In Home Assistant *Einstellungen › Geräte & Dienste › Integration hinzufügen › Dexcom*. Dort meldest du dich mit Tildas Dexcom-Konto an (dieselben Zugangsdaten wie in SugarDESK, Server „außerhalb USA“), Einheit mg/dL. StreamDESK findet den Sensor `sensor.…_glucose_value` dann von selbst. Damit stehen die Werte auch in Home Assistant für spätere Lampen oder Hinweise bereit.
 
+### Seite „Familie“ (aus FamilyDESK)
+Links steht dein **Schultag**: die Stunde jetzt mit Countdown bis zum Klingeln und Fortschrittsbalken, die nächste Stunde, der Tag als Leiste, abends der nächste Schultag und unten die nächsten Ferien. Rechts steht die **Familie**: wer heute wann Schluss hat (sind alle fertig, schon der nächste Schultag), dazu Einkaufsliste, nächster Countdown, Ferien, offene Familienaufgaben und die Familienzeit im Garten.
+- Die Daten kommen aus FamilyDESK; Stundenpläne und Klingelzeiten pflegst du dort wie gewohnt. TeacherDESK bleibt außen vor.
+- StreamDESK fragt höchstens einmal pro Minute den Nur-Lese-Zugang `/api/panel` mit eigenem Token (`PANEL_TOKEN`). Es sieht nur die Familienansicht: keine privaten Countdowns, keine Wunschlisten, kein Geld.
+- **Einrichten:** Token in FamilyDESK setzen (Server-`.env`) und denselben Wert im Editor unter *Allgemein › Daten & Dienste › FamilyDESK* eintragen, dann *Testen*.
+
 ### Seite „Projekte“ (DESK-Radar)
 Alle Git-Repos in `~/Programmierung` und deine Web-Apps auf dem Server auf einen Blick, mit Ausnahmen zuerst. Oben steht, wie viele Sites erreichbar sind, wie viele Projekte offene Änderungen haben und was nicht gepusht ist. Darunter stehen nur die Projekte mit Handlungsbedarf; alle anderen zählen als „sauber“. Ein Tipp auf ein Projekt klappt Details auf.
 - Geprüft wird alle 3 Minuten, aber nur lokal und ohne `git fetch`. Die Sites werden alle 5 Minuten geprüft.
