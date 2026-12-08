@@ -344,7 +344,9 @@ public sealed partial class StreamDeskMinecraft(ConfigStore config, ILogger<Stre
         var list = await Cmd(2, "list");
         string tps = "", mspt = "";
         try { tps = await Cmd(3, "tps"); mspt = await Cmd(4, "mspt"); } catch (Exception ex) when (ex is not OperationCanceledException) { /* not Paper */ }
+        // up to 1.21: "time query daytime"; from 26.x the day is a timeline ("time query day" answers its tick)
         var time = await Cmd(5, "time query daytime");
+        if (ParseDaytime(time) == null) time = await Cmd(6, "time query day");
         return new Rcon(ParseTps(tps), ParseMspt(mspt), ParseDaytime(time), ParseList(list));
     }
 
@@ -393,12 +395,14 @@ public sealed partial class StreamDeskMinecraft(ConfigStore config, ILogger<Stre
         return nums.Count >= 7 ? nums[6] : nums.Count > 0 ? nums[0] : null;
     }
 
-    /// <summary>"The time is 6000" → 6000 (0 = sunrise, 6000 = noon, 13000 = night, 18000 = midnight).</summary>
+    /// <summary>"The time is 6000" (up to 1.21) or "Timeline minecraft:day is at 6000 tick(s)" (26.x) → 6000
+    /// (0 = sunrise, 6000 = noon, 13000 = night, 18000 = midnight). Anything else (an error, the day count) → null.</summary>
     internal static int? ParseDaytime(string text)
     {
-        var m = Number.Match(text);
-        return m.Success && int.TryParse(m.Value, out var t) ? t % 24000 : null;
+        var m = DaytimeAnswer().Match(text);
+        return m.Success && long.TryParse(m.Groups[1].Value, out var t) ? (int)(t % 24000) : null;
     }
+    [GeneratedRegex(@"(?:The time is|minecraft:day is at)\s+(\d+)", RegexOptions.IgnoreCase)] private static partial Regex DaytimeAnswer();
 
     /// <summary>"There are 2 of a max of 12 players online: Ella, Tilda" → [Ella, Tilda].</summary>
     internal static List<string>? ParseList(string text)

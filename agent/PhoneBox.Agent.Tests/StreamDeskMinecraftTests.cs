@@ -53,6 +53,8 @@ public class StreamDeskMinecraftTests
         Assert.Equal(12.5, StreamDeskMinecraft.ParseMspt(StreamDeskMinecraft.Plain(
             "§6Server tick times §e(§7avg§e/§7min§e/§7max§e)§6 from last 5s§7,§6 10s§7,§6 1m§e:\n§6◴ §a5.2§7/§a3.1§7/§a8.9§7, §a6.0§7/§a3.0§7/§a9.0§7, §a12.5§7/§a2.0§7/§a40.1")));
         Assert.Equal(6000, StreamDeskMinecraft.ParseDaytime("The time is 30000"));
+        Assert.Equal(767, StreamDeskMinecraft.ParseDaytime("Timeline minecraft:day is at 767 tick(s)"));
+        Assert.Null(StreamDeskMinecraft.ParseDaytime("Can't find element 'minecraft:daytime' of type 'minecraft:timeline'"));
         Assert.Equal(["Ella", "Tilda"], StreamDeskMinecraft.ParseList("There are 2 of a max of 12 players online: Tilda, [AFK] Ella"));
         Assert.Empty(StreamDeskMinecraft.ParseList("There are 0 of a max of 12 players online: ")!);
         Assert.Null(StreamDeskMinecraft.ParseTps("Unknown command"));
